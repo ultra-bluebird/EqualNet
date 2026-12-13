@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EqualNet host and companion relationship graph",
+  "description": "Design proposal. Describes relationships among a host, a companion, and integrations as an undirected graph with consent-bearing edges. It records consent and never operates, calibrates, or controls any real system.",
+  "type": "object",
+  "required": ["graphid", "nodes", "edges", "externalactions", "claimsrealsystemcontrol", "floorchangepolicy"],
+  "additionalProperties": false,
+  "properties": {
+    "graphid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,59}$"},
+    "externalactions": {"const": "requireexplicitapproval"},
+    "claimsrealsystemcontrol": {"const": false},
+    "floorchangepolicy": {"const": "tighteningonly"},
+    "nodes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["entryid", "role"],
+        "additionalProperties": false,
+        "properties": {
+          "entryid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,39}$"},
+          "role": {"enum": ["host", "companion", "integration", "other"]}
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["edgeid", "between", "relation", "consent", "standingeffect", "assistanceeffect", "offlineavailable"],
+        "additionalProperties": false,
+        "properties": {
+          "edgeid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,59}$"},
+          "between": {"type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+                      "items": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,39}$"}},
+          "relation": {"enum": ["companionwith", "integratedwith", "communicateswith", "sharesdatawith"]},
+          "standingeffect": {"const": "none"},
+          "assistanceeffect": {"const": "none"},
+          "offlineavailable": {"type": "boolean"},
+          "continuityfloorref": {"type": "string", "minLength": 1},
+          "consent": {
+            "type": "object",
+            "required": ["state", "purpose", "scope", "retentiondays", "revocable", "consentby", "dataflows"],
+            "additionalProperties": false,
+            "properties": {
+              "state": {"enum": ["notasked", "granted", "paused", "withdrawn"]},
+              "purpose": {"type": "string"},
+              "scope": {"type": "array", "items": {"type": "string", "minLength": 1}},
+              "retentiondays": {"type": "integer", "minimum": 0},
+              "revocable": {"const": true},
+              "consentby": {"type": "array", "minItems": 1, "uniqueItems": true,
+                            "items": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,39}$"}},
+              "dataflows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["item", "privacyclass"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "item": {"type": "string", "minLength": 1},
+                    "privacyclass": {"enum": ["hostlocal", "primitivesonly", "boundedtelemetry", "hostreleased"]}
+                  }
+                }
+              }
+            },
+            "allOf": [
+              {"if": {"properties": {"state": {"const": "granted"}}, "required": ["state"]},
+               "then": {"properties": {"purpose": {"minLength": 1}, "scope": {"minItems": 1}}}},
+              {"if": {"properties": {"state": {"enum": ["notasked", "paused", "withdrawn"]}}, "required": ["state"]},
+               "then": {"properties": {"dataflows": {"maxItems": 0}}}}
+            ]
+          }
+        }
+      }
+    }
+  }
+}
