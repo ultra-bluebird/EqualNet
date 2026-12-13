@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EqualNet unresolved finding",
+  "description": "Design proposal. Records what is not yet known about a lifeform entry. Does not choose between ordinal, interval, and beta representations; it admits all three for comparison.",
+  "type": "object",
+  "required": ["findingid", "subject", "statement", "claimclass", "uncertainty", "affectsfloor", "blocksacceptance", "evidenceneeded", "reviewstate"],
+  "additionalProperties": false,
+  "properties": {
+    "findingid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,59}$"},
+    "subject": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,39}$"},
+    "statement": {"type": "string", "minLength": 1},
+    "claimclass": {"enum": ["established", "supplied", "assumed", "design", "policy", "law"]},
+    "uncertainty": {
+      "oneOf": [
+        {"type": "object", "required": ["kind"], "additionalProperties": false,
+         "properties": {"kind": {"const": "none"}}},
+        {"type": "object", "required": ["kind", "level"], "additionalProperties": false,
+         "properties": {"kind": {"const": "ordinal"}, "level": {"enum": ["none", "low", "medium", "high"]}}},
+        {"type": "object", "required": ["kind", "low", "high", "unit", "direction"], "additionalProperties": false,
+         "properties": {"kind": {"const": "interval"}, "low": {"type": "number"}, "high": {"type": "number"},
+                        "unit": {"type": "string", "minLength": 1},
+                        "direction": {"enum": ["higherbetter", "lowerbetter", "neutral"]}}},
+        {"type": "object", "required": ["kind", "alpha", "beta", "direction"], "additionalProperties": false,
+         "properties": {"kind": {"const": "beta"}, "alpha": {"type": "number", "exclusiveMinimum": 0},
+                        "beta": {"type": "number", "exclusiveMinimum": 0},
+                        "direction": {"enum": ["higherbetter", "lowerbetter", "neutral"]}}}
+      ]
+    },
+    "affectsfloor": {"enum": ["affects", "unaffected", "unknown"]},
+    "blocksacceptance": {"type": "boolean"},
+    "evidenceneeded": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "reviewstate": {"enum": ["open", "inreview", "resolved"]},
+    "reviewnote": {"type": "string"}
+  },
+  "allOf": [
+    {"if": {"properties": {"affectsfloor": {"enum": ["affects", "unknown"]}}, "required": ["affectsfloor"]},
+     "then": {"properties": {"blocksacceptance": {"const": true}}}}
+  ]
+}
