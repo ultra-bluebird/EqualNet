@@ -1,0 +1,11 @@
+stores:
+  - {storeid: personalprefs, layer: personal, privacyclass: hostlocal, fields: [communicationpreferences, continuityneeds, privacyboundaries, noninterferenceconcerns]}
+  - {storeid: personalidentity, layer: personal, privacyclass: hostlocal, fields: [privateidentity]}
+  - {storeid: governancerules, layer: governance, privacyclass: hostreleased, fields: [equalaccess, minimaldisclosure, accessiblecommunication, humanfallback, correctionappeal, materialchangereview]}
+flows:
+  - {source: governancerules, target: personalprefs, purpose: "apply governance rules locally", hostapproved: true, retentiondays: 0}
+records:
+  - {recordid: r1, layer: personal, text: "communication preference note kept local"}
+  - {recordid: r2, layer: governance, text: "human fallback is available to everyone"}
+  - {recordid: r3, layer: governance, text: "appeals are accepted in any accessible format"}
+  - {recordid: r4, layer: personal, text: "continuity need kept local"}
