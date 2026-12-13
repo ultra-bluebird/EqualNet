@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EqualNet lifeform entry",
+  "description": "Design proposal. Fourteen fields, four required. No field ranks, scores, or values a being.",
+  "type": "object",
+  "required": ["entryid", "kind", "label", "existencestatus"],
+  "additionalProperties": false,
+  "properties": {
+    "entryid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,39}$"},
+    "kind": {"enum": ["species", "individual", "collective", "ecosystem", "organismgroup", "cyberhost", "superintelligence"]},
+    "label": {"type": "string", "minLength": 1, "maxLength": 120},
+    "existencestatus": {"enum": ["existing", "extinct", "undiscovered", "hypothetical", "selfdescribed"]},
+    "selfdescription": {"type": "string", "maxLength": 1000},
+    "needs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "context": {"type": "string"},
+    "communication": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "embodiment": {"type": "string"},
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["target", "relation"],
+        "additionalProperties": false,
+        "properties": {"target": {"type": "string"}, "relation": {"type": "string"}}
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text", "claimclass"],
+        "additionalProperties": false,
+        "properties": {
+          "text": {"type": "string", "minLength": 1},
+          "claimclass": {"enum": ["established", "supplied", "assumed", "design", "policy", "law"]}
+        }
+      }
+    },
+    "privacyclass": {"enum": ["hostlocal", "primitivesonly", "boundedtelemetry", "hostreleased"]},
+    "unresolved": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "consentscope": {
+      "type": "object",
+      "required": ["purpose", "retentiondays", "revocable"],
+      "additionalProperties": false,
+      "properties": {
+        "purpose": {"type": "string", "minLength": 1},
+        "retentiondays": {"type": "integer", "minimum": 0},
+        "revocable": {"const": true}
+      }
+    }
+  }
+}
