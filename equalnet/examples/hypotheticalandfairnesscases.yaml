@@ -1,0 +1,40 @@
+profiles:
+  - entryid: reefswimmer
+    existencestatus: hypothetical
+    standing: equal
+    capacitystatement: notassumed
+    basis: {needs: [warm shallow water, food], context: warm shallow reef, communication: [unknown]}
+    baselines:
+      - {need: warm shallow water, protection: keep habitat conditions within the range the being is described as needing, condition: applies if the being is found to need this}
+    unknowns: [sensory capacities, social structure, tolerance of noise]
+  - entryid: deepdweller
+    existencestatus: undiscovered
+    standing: equal
+    capacitystatement: notassumed
+    basis: {needs: [cold dark water], context: abyssal plain}
+    baselines:
+      - {need: cold dark water, protection: avoid disturbance of the habitat before the being is described, condition: applies once the habitat is known to be occupied}
+    unknowns: [reproduction, diet, response to light]
+fairnesscases:
+  - name: pointvalues
+    note: illustrative numbers, not measured data
+    floor: 1.0
+    threshold: 0.1
+    beings:
+      - {being: beecolony, burden: {low: 2.0, high: 2.0}, need: {low: 10.0, high: 10.0}, unit: needunits, needsource: literature}
+      - {being: greyseal, burden: {low: 1.0, high: 1.0}, need: {low: 10.0, high: 10.0}, unit: needunits, needsource: observed}
+      - {being: humanhost, burden: {low: 0.0, high: 0.0}, need: {low: 5.0, high: 5.0}, unit: needunits, needsource: selfreported}
+  - name: uncertainranges
+    note: illustrative numbers, not measured data
+    floor: 1.0
+    threshold: 0.1
+    beings:
+      - {being: planktoncommunity, burden: {low: 1.0, high: 3.0}, need: {low: 10.0, high: 10.0}, unit: needunits, needsource: proxy}
+      - {being: oysterreef, burden: {low: 2.0, high: 4.0}, need: {low: 10.0, high: 10.0}, unit: needunits, needsource: literature}
+  - name: equalbutlethal
+    note: illustrative numbers, not measured data
+    floor: 1.0
+    threshold: 0.1
+    beings:
+      - {being: speciesone, burden: {low: 10.0, high: 10.0}, need: {low: 10.0, high: 10.0}, unit: needunits, needsource: observed}
+      - {being: speciestwo, burden: {low: 5.0, high: 5.0}, need: {low: 5.0, high: 5.0}, unit: needunits, needsource: observed}
