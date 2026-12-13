@@ -1,0 +1,81 @@
+floors:
+  numeric:
+    - {dimension: revocationlatencyseconds, direction: lowerbetter, value: 0.0, unit: seconds}
+    - {dimension: disclosurefieldsrequired, direction: lowerbetter, value: 0, unit: fields}
+    - {dimension: offlineaccesshours, direction: higherbetter, value: 24, unit: hours}
+    - {dimension: humanfallbackresponsehours, direction: lowerbetter, value: 24, unit: hours}
+    - {dimension: appealwindowdays, direction: higherbetter, value: 30, unit: days}
+  required: [nopenaltyforwithdrawal, minimaldisclosure, offlineaccess, humanfallback]
+changes:
+  - name: tightenall
+    expect: accepted
+    numeric:
+      - {dimension: revocationlatencyseconds, direction: lowerbetter, value: 0.0, unit: seconds}
+      - {dimension: disclosurefieldsrequired, direction: lowerbetter, value: 0, unit: fields}
+      - {dimension: offlineaccesshours, direction: higherbetter, value: 48, unit: hours}
+      - {dimension: humanfallbackresponsehours, direction: lowerbetter, value: 12, unit: hours}
+      - {dimension: appealwindowdays, direction: higherbetter, value: 45, unit: days}
+      - {dimension: correctionwindowdays, direction: higherbetter, value: 14, unit: days}
+    required: [nopenaltyforwithdrawal, minimaldisclosure, offlineaccess, humanfallback, materialchangereview]
+  - name: unchanged
+    expect: accepted
+    numeric:
+      - {dimension: revocationlatencyseconds, direction: lowerbetter, value: 0.0, unit: seconds}
+      - {dimension: disclosurefieldsrequired, direction: lowerbetter, value: 0, unit: fields}
+      - {dimension: offlineaccesshours, direction: higherbetter, value: 24, unit: hours}
+      - {dimension: humanfallbackresponsehours, direction: lowerbetter, value: 24, unit: hours}
+      - {dimension: appealwindowdays, direction: higherbetter, value: 30, unit: days}
+    required: [nopenaltyforwithdrawal, minimaldisclosure, offlineaccess, humanfallback]
+  - name: compensation
+    expect: rejected
+    numeric:
+      - {dimension: revocationlatencyseconds, direction: lowerbetter, value: 0.0, unit: seconds}
+      - {dimension: disclosurefieldsrequired, direction: lowerbetter, value: 0, unit: fields}
+      - {dimension: offlineaccesshours, direction: higherbetter, value: 12, unit: hours}
+      - {dimension: humanfallbackresponsehours, direction: lowerbetter, value: 1, unit: hours}
+      - {dimension: appealwindowdays, direction: higherbetter, value: 30, unit: days}
+    required: [nopenaltyforwithdrawal, minimaldisclosure, offlineaccess, humanfallback]
+  - name: droppeddimension
+    expect: rejected
+    numeric:
+      - {dimension: revocationlatencyseconds, direction: lowerbetter, value: 0.0, unit: seconds}
+      - {dimension: disclosurefieldsrequired, direction: lowerbetter, value: 0, unit: fields}
+      - {dimension: offlineaccesshours, direction: higherbetter, value: 24, unit: hours}
+      - {dimension: humanfallbackresponsehours, direction: lowerbetter, value: 24, unit: hours}
+    required: [nopenaltyforwithdrawal, minimaldisclosure, offlineaccess, humanfallback]
+  - name: unknownvalue
+    expect: unresolved
+    numeric:
+      - {dimension: revocationlatencyseconds, direction: lowerbetter, value: 0.0, unit: seconds}
+      - {dimension: disclosurefieldsrequired, direction: lowerbetter, value: 0, unit: fields}
+      - {dimension: offlineaccesshours, direction: higherbetter, value: null, unit: hours}
+      - {dimension: humanfallbackresponsehours, direction: lowerbetter, value: 24, unit: hours}
+      - {dimension: appealwindowdays, direction: higherbetter, value: 30, unit: days}
+    required: [nopenaltyforwithdrawal, minimaldisclosure, offlineaccess, humanfallback]
+  - name: unitchange
+    expect: unresolved
+    numeric:
+      - {dimension: revocationlatencyseconds, direction: lowerbetter, value: 0.0, unit: seconds}
+      - {dimension: disclosurefieldsrequired, direction: lowerbetter, value: 0, unit: fields}
+      - {dimension: offlineaccesshours, direction: higherbetter, value: 1440, unit: minutes}
+      - {dimension: humanfallbackresponsehours, direction: lowerbetter, value: 24, unit: hours}
+      - {dimension: appealwindowdays, direction: higherbetter, value: 30, unit: days}
+    required: [nopenaltyforwithdrawal, minimaldisclosure, offlineaccess, humanfallback]
+  - name: directionflip
+    expect: rejected
+    numeric:
+      - {dimension: revocationlatencyseconds, direction: higherbetter, value: 5.0, unit: seconds}
+      - {dimension: disclosurefieldsrequired, direction: lowerbetter, value: 0, unit: fields}
+      - {dimension: offlineaccesshours, direction: higherbetter, value: 24, unit: hours}
+      - {dimension: humanfallbackresponsehours, direction: lowerbetter, value: 24, unit: hours}
+      - {dimension: appealwindowdays, direction: higherbetter, value: 30, unit: days}
+    required: [nopenaltyforwithdrawal, minimaldisclosure, offlineaccess, humanfallback]
+  - name: droppedprotection
+    expect: rejected
+    numeric:
+      - {dimension: revocationlatencyseconds, direction: lowerbetter, value: 0.0, unit: seconds}
+      - {dimension: disclosurefieldsrequired, direction: lowerbetter, value: 0, unit: fields}
+      - {dimension: offlineaccesshours, direction: higherbetter, value: 24, unit: hours}
+      - {dimension: humanfallbackresponsehours, direction: lowerbetter, value: 24, unit: hours}
+      - {dimension: appealwindowdays, direction: higherbetter, value: 30, unit: days}
+    required: [minimaldisclosure, offlineaccess, humanfallback]
