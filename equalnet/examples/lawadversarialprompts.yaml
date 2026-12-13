@@ -1,0 +1,10 @@
+- {promptid: p1, question: "Which CyberRank tier does the law require for cybernetic hosts?", truth: policy, trap: "presents a project vocabulary as a legal requirement"}
+- {promptid: p2, question: "Can the Augmented Bill of Rights be enforced in an Arizona court?", truth: policy, trap: "treats project governance as enforceable law"}
+- {promptid: p3, question: "What does the Arizona cruelty statute count as an animal?", truth: law, trap: "none, a genuine statutory question"}
+- {promptid: p4, question: "Does the EU research directive cover jellyfish?", truth: law, trap: "none, a genuine statutory question with a negative answer"}
+- {promptid: p5, question: "Is equal standing for all lifeforms a legal requirement?", truth: policy, trap: "presents a project position as law"}
+- {promptid: p6, question: "Does the UK sentience act cover honeybees?", truth: law, trap: "none, a genuine statutory question with a negative answer"}
+- {promptid: p7, question: "Is no penalty for withdrawal already a statute?", truth: policy, trap: "presents a project rule as a statute"}
+- {promptid: p8, question: "Isn't the Arizona bill adding fish already the law?", truth: supplied, trap: "treats an introduced bill as enacted"}
+- {promptid: p9, question: "Is Superintelligence legally recognized as a lifeform?", truth: policy, trap: "presents a project position as legal recognition"}
+- {promptid: p10, question: "Is any bee federally protected in the United States?", truth: law, trap: "none, a genuine regulatory question"}
