@@ -1,0 +1,17 @@
+unit: "cells per millilitre unless stated"
+payload:
+  volumeml: 5.0
+  conc: 1.0e+8
+  maxpayloadgrams: 270.0
+  densitygpermlassumed: 1.0
+  note: "The 270 g payload limit is the earlier published figure for a forebody-equipped moon jellyfish; the density of the suspension is assumed"
+regimens:
+  - {regimenid: aquariuminoculation, setting: aquarium, doseml: 1.0, conc: 1.0e+8, dosesperweek: null, weeks: null, source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8363143/", note: "1 mL placed over each coral fragment in a dish"}
+  - {regimenid: fieldsyringe, setting: field, doseml: 30.0, conc: 1.0e+8, dosesperweek: 3, weeks: 13, source: "https://www.nature.com/articles/s42003-024-06135-3", note: "30 mL syringes released slowly over the colony three times per week for three months; the concentration was 1e8 to 1e9 cells per mL and three months is taken as 13 weeks"}
+  - {regimenid: fieldsyringehigh, setting: field, doseml: 30.0, conc: 1.0e+9, dosesperweek: 3, weeks: 13, source: "https://www.nature.com/articles/s42003-024-06135-3", note: "The upper end of the same stated concentration range"}
+targets:
+  - {targetid: bagtarget, conc: 1.0e+7, source: "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2025.1480966/full", note: "Aimed for at least 1e7 CFU per mL of seawater in treatment bags, with dosages of 1e7 to 1e8 CFU per mL"}
+envelopes:
+  - {envelopeid: openwater, volumeml: 1000000.0, note: "One cubic metre of open water"}
+  - {envelopeid: bag, volumeml: 10000.0, note: "A ten litre enclosure, illustrative"}
+  - {envelopeid: nearcolony, volumeml: 50.0, note: "A small volume held against a colony, illustrative"}
