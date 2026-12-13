@@ -1,0 +1,10 @@
+[package]
+name = "commitlog"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+description = "Append-only commitment log on a plain SHA-256 hash chain, with attack tests"
+
+[dependencies]
+sha2 = { workspace = true }
