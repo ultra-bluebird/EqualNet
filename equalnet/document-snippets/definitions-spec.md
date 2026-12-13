@@ -6,14 +6,14 @@ Status: design proposal. Nothing here is adopted, reviewed or authorized, and no
 
 | Earlier item | Defined by |
 |---|---|
-| Hypothetical beings schema | `schema/party.json`, `examples/parties.yaml` |
-| Non-human party consent representation | `consent` block of `schema/party.json` |
-| Relation vocabulary | `vocabulary/relations.yaml` |
-| Law source records and jurisdiction metadata | `schema/lawsource.json` |
-| Rights-by-nature schema and nature instrument records | `nature` block of `schema/lawsource.json`, `examples/natureinstruments.yaml` |
-| Enforcement validation | `enforcement` block of the nature schema and the `law` checks in `tools/definitionscheck.py` |
-| The twelve rejection cases | `examples/rejectioncases.yaml` |
-| Limitations register | `schema/limitation.json`, `examples/limitations.yaml` |
+| Hypothetical beings schema | `equalnet/schema/party.json`, `equalnet/examples/parties.yaml` |
+| Non-human party consent representation | `consent` block of `equalnet/schema/party.json` |
+| Relation vocabulary | `equalnet/vocabulary/relations.yaml` |
+| Law source records and jurisdiction metadata | `equalnet/schema/lawsource.json` |
+| Rights-by-nature schema and nature instrument records | `nature` block of `equalnet/schema/lawsource.json`, `equalnet/examples/natureinstruments.yaml` |
+| Enforcement validation | `enforcement` block of the nature schema and the `law` checks in `equalnet/tools/definitionscheck.py` |
+| The twelve rejection cases | `equalnet/examples/rejectioncases.yaml` |
+| Limitations register | `equalnet/schema/limitation.json`, `equalnet/examples/limitations.yaml` |
 
 Not defined here, and why:
 
@@ -63,9 +63,9 @@ Each entry has a type, scope, status, impact, evidence label, implementation sta
 
 ## Checks
 
-`tools/definitionscheck.py` validates every record against its schema, checks the vocabulary, the cross-references between records, the separation of text and practice, and the twelve rejection cases. It tests structure and stated rules only. It cannot show that a record is true, current, fair or acceptable to the party it describes.
+`equalnet/tools/definitionscheck.py` validates every record against its schema, checks the vocabulary, the cross-references between records, the separation of text and practice, and the twelve rejection cases. It tests structure and stated rules only. It cannot show that a record is true, current, fair or acceptable to the party it describes.
 
-Run: `python tools/definitionscheck.py .` from the `equalnet` folder. It needs PyYAML and jsonschema.
+Run from the repository root: `python equalnet/tools/definitionscheck.py equalnet`. It needs PyYAML and jsonschema.
 
 ## Limits
 
