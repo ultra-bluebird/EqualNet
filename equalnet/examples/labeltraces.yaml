@@ -1,0 +1,37 @@
+- name: summarizeok
+  items: {a: hostlocal, b: hostreleased}
+  steps:
+    - {op: summarize, inputs: [a, b], output: s, outputlabel: hostlocal}
+  expect: []
+- name: summarizedowngrade
+  items: {a: hostlocal, b: hostreleased}
+  steps:
+    - {op: summarize, inputs: [a, b], output: s, outputlabel: hostreleased}
+  expect: [silentdowngrade]
+- name: toolcallunlabeled
+  items: {a: hostlocal}
+  steps:
+    - {op: toolcall, inputs: [a], output: t, outputlabel: null}
+  expect: [unlabeled]
+- name: approveddeclassification
+  items: {a: hostlocal}
+  steps:
+    - {op: declassify, inputs: [a], output: p, outputlabel: primitivesonly, approved: true, purpose: "release a count only"}
+    - {op: summarize, inputs: [p], output: s, outputlabel: primitivesonly}
+  expect: []
+- name: unapproveddeclassification
+  items: {a: hostlocal}
+  steps:
+    - {op: declassify, inputs: [a], output: p, outputlabel: primitivesonly, approved: false, purpose: "release a count only"}
+  expect: [unapprovedwidening]
+- name: publicwithoutauthorization
+  items: {a: hostlocal}
+  steps:
+    - {op: declassify, inputs: [a], output: r, outputlabel: hostreleased, approved: true, purpose: "publish", authorizedpublic: false}
+  expect: [unauthorizedpublic]
+- name: chaindowngrade
+  items: {a: hostlocal}
+  steps:
+    - {op: toolcall, inputs: [a], output: t1, outputlabel: hostlocal}
+    - {op: summarize, inputs: [t1], output: s, outputlabel: boundedtelemetry}
+  expect: [silentdowngrade]
