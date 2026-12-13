@@ -1,0 +1,14 @@
+profileid: examplecueprofile
+hostref: humanhost
+owner: host
+recalibrationrequired: false
+platformmediation: none
+storageclass: hostlocal
+exportpolicy: hostinitiatedonly
+cues:
+  - {cueid: cueone, description: "Host-chosen gesture that confirms an action", input: gestureone, effect: confirm, origin: learned}
+  - {cueid: cuetwo, description: "Host-chosen signal that moves to the next item", input: signaltwo, effect: nextitem, origin: learned}
+  - {cueid: cuethree, description: "Host-defined shortcut that opens the pause menu", input: shortcutthree, effect: openpause, origin: selfdefined}
+history:
+  - {version: 1, prevhash: genesis, hash: "57da74d19ed5a90e82ed45b3dc0812934df72eec2042fbb7aeef36fb725c1ebb", cuesnapshot: [cueone, cuetwo]}
+  - {version: 2, prevhash: "57da74d19ed5a90e82ed45b3dc0812934df72eec2042fbb7aeef36fb725c1ebb", hash: "26c18e060f0a45d636fa5e5c1608ee7ca32cbf09c907cb0723607f096a19a6ab", cuesnapshot: [cueone, cuetwo, cuethree]}
