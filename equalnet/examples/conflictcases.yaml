@@ -1,0 +1,34 @@
+cases:
+  - name: beesandcrops
+    note: illustrative numbers, not measured data
+    beings:
+      - {being: beecolony, need: {low: 10, high: 10}, floor: 0.5, unit: needunits}
+      - {being: cropfield, need: {low: 10, high: 10}, floor: 0.5, unit: needunits}
+      - {being: farmhousehold, need: {low: 10, high: 10}, floor: 0.5, unit: needunits}
+    options:
+      - {option: spraynow, burdens: {beecolony: {low: 6, high: 8}, cropfield: {low: 0, high: 1}, farmhousehold: {low: 0, high: 1}}}
+      - {option: spraydusk, burdens: {beecolony: {low: 2, high: 4}, cropfield: {low: 1, high: 2}, farmhousehold: {low: 1, high: 2}}}
+      - {option: nospray, burdens: {beecolony: {low: 0, high: 0}, cropfield: {low: 4, high: 6}, farmhousehold: {low: 4, high: 6}}}
+      - {option: bufferstrip, burdens: {beecolony: {low: 0, high: 1}, cropfield: {low: 2, high: 3}, farmhousehold: {low: 3, high: 4}}}
+    expect: {status: selected, chosen: [spraydusk]}
+  - name: bloomandswimmers
+    note: illustrative numbers, not measured data
+    beings:
+      - {being: jellyfishbloom, need: {low: 10, high: 10}, floor: 0.5, unit: needunits}
+      - {being: swimmers, need: {low: 10, high: 10}, floor: 0.5, unit: needunits}
+    options:
+      - {option: closebeach, burdens: {jellyfishbloom: {low: 0, high: 0}, swimmers: {low: 2, high: 3}}}
+      - {option: closeearly, burdens: {jellyfishbloom: {low: 0, high: 0}, swimmers: {low: 2, high: 3}}}
+      - {option: netbarrier, burdens: {jellyfishbloom: {low: 5, high: 7}, swimmers: {low: 0, high: 1}}}
+      - {option: signsonly, burdens: {jellyfishbloom: {low: 0, high: 0}, swimmers: {low: 1, high: 4}}}
+    expect: {status: tie, chosen: [closebeach, closeearly]}
+  - name: nofeasible
+    note: illustrative numbers, not measured data
+    beings:
+      - {being: groupone, need: {low: 10, high: 10}, floor: 0.5, unit: needunits}
+      - {being: grouptwo, need: {low: 10, high: 10}, floor: 0.5, unit: needunits}
+    options:
+      - {option: favorone, burdens: {groupone: {low: 0, high: 1}, grouptwo: {low: 4, high: 6}}}
+      - {option: favortwo, burdens: {groupone: {low: 4, high: 6}, grouptwo: {low: 0, high: 1}}}
+      - {option: harmboth, burdens: {groupone: {low: 6, high: 8}, grouptwo: {low: 6, high: 8}}}
+    expect: {status: nofeasibleoption, chosen: [favorone, favortwo]}
