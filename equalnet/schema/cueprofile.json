@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EqualNet host-owned cue profile",
+  "description": "Design proposal. Represents learned cues and control mappings as owned and changed only by the host. No recalibration, remapping, or platform mediation is required or implied.",
+  "type": "object",
+  "required": ["profileid", "hostref", "owner", "recalibrationrequired", "platformmediation", "storageclass", "exportpolicy", "cues", "history"],
+  "additionalProperties": false,
+  "properties": {
+    "profileid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,59}$"},
+    "hostref": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,39}$"},
+    "owner": {"const": "host"},
+    "recalibrationrequired": {"const": false},
+    "platformmediation": {"const": "none"},
+    "storageclass": {"const": "hostlocal"},
+    "exportpolicy": {"const": "hostinitiatedonly"},
+    "cues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["cueid", "description", "input", "effect", "origin"],
+        "additionalProperties": false,
+        "properties": {
+          "cueid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,39}$"},
+          "description": {"type": "string", "minLength": 1},
+          "input": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,39}$"},
+          "effect": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,39}$"},
+          "origin": {"enum": ["learned", "selfdefined"]}
+        }
+      }
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["version", "prevhash", "hash", "cuesnapshot"],
+        "additionalProperties": false,
+        "properties": {
+          "version": {"type": "integer", "minimum": 1},
+          "prevhash": {"type": "string", "pattern": "^(genesis|[0-9a-f]{64})$"},
+          "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "cuesnapshot": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}
