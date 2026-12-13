@@ -6,7 +6,7 @@ formulas:
     provenance: projectinterface
     source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
     original: "Inputs specific_humidity_kg_per_kg, wind_u_m_per_s, pressure_thickness_pa; output ivt_x_kg_m_s"
-    note: "Formula reconstructed from the standard definition of integrated vapor transport for one layer. The implementation note was found, but the lines that compute the x and y components were omitted from the excerpt"
+    note: "Formula reconstructed from the standard definition of integrated vapor transport for one layer. The implementation note defines gravity as 9.80665 and a minimum pressure of 1.0 Pa, but the lines that compute the x and y components stay omitted from every excerpt returned"
   - formulaid: hydraulicpower
     expr: "rho*g*Q*H"
     vars: {rho: "kg/m^3", g: "m/s^2", Q: "m^3/s", H: "m"}
@@ -14,7 +14,7 @@ formulas:
     provenance: projectinterface
     source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
     original: "Inputs flow_m3_per_s, total_dynamic_head_m; output hydraulic_power_w"
-    note: "Formula reconstructed from the standard definition. The implementation note shows a default water density of 997.0 kg/m^3 with a 950 to 1050 range, but the lines that compute power were omitted from the excerpt"
+    note: "Formula reconstructed from the standard definition. The implementation note shows a default water density of 997.0 kg/m^3 with a 950 to 1050 range, but the lines that compute power stay omitted from every excerpt returned"
   - formulaid: electricpower
     expr: "rho*g*Q*H/eta"
     vars: {rho: "kg/m^3", g: "m/s^2", Q: "m^3/s", H: "m", eta: "1"}
@@ -153,6 +153,30 @@ formulas:
     source: "1. __Fractional-Order Lyapunov Residual___ Formula.md"
     original: "Phi_DOC = 1 / (1 + gamma_DOC C_DOC)"
     note: "The file does not state units for the coefficient; litres per milligram is assumed with DOC in mg/L"
+  - formulaid: shearrate
+    expr: "8*v/D"
+    vars: {v: "m/s", D: "m"}
+    result: "1/s"
+    provenance: projectformula
+    source: "triangulating-econet-material-1lQS_V9XRWC5G4RrDzgK0g.md"
+    original: "shear rates in the fluid environment constrained by 8v/D <= 500 per second"
+    note: "The report names the velocity and diameter only through the expression"
+  - formulaid: shearlimit
+    expr: "8*v/D <= lim"
+    vars: {v: "m/s", D: "m", lim: "1/s"}
+    result: "1"
+    provenance: projectformula
+    source: "triangulating-econet-material-1lQS_V9XRWC5G4RrDzgK0g.md"
+    original: "8v/D <= 500 s^-1 keeps rmicro at or below 0.05"
+    note: "The limit is declared as a variable with its stated unit"
+  - formulaid: t90gold
+    expr: "t90 <= gold"
+    vars: {t90: "day", gold: "day"}
+    result: "1"
+    provenance: projectformula
+    source: "triangulating-econet-material-1lQS_V9XRWC5G4RrDzgK0g.md"
+    original: "t90 <= 180 days hard band and t90 <= 120 days gold band under Phoenix conditions"
+    note: "The report states the unit as days. The caloric-density limit of 0.30 is stated with no unit, so it is not in the corpus"
   - formulaid: nbalancelow
     expr: "intakelow - (urinaryhigh + fecalhigh + integhigh)"
     vars: {intakelow: "g", urinaryhigh: "g", fecalhigh: "g", integhigh: "g"}
