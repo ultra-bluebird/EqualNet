@@ -1,0 +1,37 @@
+lessons:
+  - lessonid: readparty
+    title: "Read a party record"
+    goal: "See how needs, unknowns and consent state are written down without any capacity claim"
+    files: ["equalnet/examples/parties.yaml", "equalnet/schema/party.json"]
+    command: ["python", "equalnet/tools/definitionscheck.py", "equalnet", "--only", "parties"]
+    expectedstatus: pass
+  - lessonid: whyrefused
+    title: "Why records are refused"
+    goal: "Study the twelve rejection cases and the reason each one is refused"
+    files: ["equalnet/examples/rejectioncases.yaml"]
+    command: ["python", "equalnet/tools/definitionscheck.py", "equalnet", "--only", "rejections"]
+    expectedstatus: pass
+  - lessonid: lawversussupplied
+    title: "Law versus supplied"
+    goal: "See why a summary of a law is labelled supplied and a primary text is labelled law"
+    files: ["equalnet/examples/natureinstruments.yaml", "equalnet/schema/lawsource.json"]
+    command: ["python", "equalnet/tools/definitionscheck.py", "equalnet", "--only", "law"]
+    expectedstatus: pass
+  - lessonid: unitsagree
+    title: "A formula whose units agree"
+    goal: "Check the time to 90 percent loss against a rate in 1/day"
+    files: ["equalnet/tools/dimensioncheck.py"]
+    command: ["python", "equalnet/tools/dimensioncheck.py", "--expr", "ln(10)/k", "--var", "k=1/day", "--result", "day"]
+    expectedstatus: pass
+  - lessonid: unitsdisagree
+    title: "A formula whose units disagree"
+    goal: "See the checker flag a rate multiplied where it should divide"
+    files: ["equalnet/tools/dimensioncheck.py"]
+    command: ["python", "equalnet/tools/dimensioncheck.py", "--expr", "ln(10)*k", "--var", "k=1/day", "--result", "day"]
+    expectedstatus: fail
+  - lessonid: readrule
+    title: "Read a policy rule"
+    goal: "Read consent rules written for people, then run the sandbox tests if Lua is installed"
+    files: ["equalnet/policy/consentrules.lua", "equalnet/lua/policysandbox.lua", "equalnet/tests/policysandboxtests.lua"]
+    command: ["lua", "equalnet/tests/policysandboxtests.lua"]
+    expectedstatus: pass
