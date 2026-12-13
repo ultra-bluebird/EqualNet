@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EqualNet limitations register",
+  "description": "Design proposal. A descriptive register of known limits. It has no totals, scores, ranks, or severities, so it cannot be read as a quality measure.",
+  "type": "object",
+  "required": ["registerid", "descriptiveonly", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "registerid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,59}$"},
+    "descriptiveonly": {"const": true},
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["limitid", "notes", "theme", "kind", "statement", "status", "evidencelabel", "source", "closingcheck", "decisionowner", "reviewstate"],
+        "additionalProperties": false,
+        "properties": {
+          "limitid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,59}$"},
+          "notes": {"type": "array", "minItems": 1, "uniqueItems": true,
+                    "items": {"type": "integer", "minimum": 1, "maximum": 99}},
+          "theme": {"enum": ["schemacoverage", "uncertainty", "fairness", "law", "rubrics", "consent"]},
+          "kind": {"enum": ["evidencegap", "methodgap", "designgap", "sourcegap", "scopenote"]},
+          "statement": {"type": "string", "minLength": 10},
+          "status": {"enum": ["implemented", "designedonly", "notbuilt"]},
+          "evidencelabel": {"enum": ["verified", "partial", "unsupported"]},
+          "source": {"type": "string", "minLength": 1},
+          "closingcheck": {"type": "string", "minLength": 10},
+          "decisionowner": {"enum": ["none", "humanreview", "governance", "annotators"]},
+          "correction": {"type": "string", "minLength": 1},
+          "reviewstate": {"enum": ["unreviewed", "reviewed"]}
+        }
+      }
+    }
+  }
+}
