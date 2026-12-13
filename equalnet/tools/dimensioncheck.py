@@ -1,15 +1,16 @@
 """Lightweight dimension and unit-scale checker with a seeded-error benchmark.
 
-It tracks the exponents of eight base dimensions and a scale factor relative to SI units. It catches
+It tracks the exponents of nine base dimensions and a scale factor relative to SI units. It catches
 inconsistent sums, comparisons and results, transcendental functions of a quantity with units, and unit
 prefix mismatches. It cannot catch an error that keeps the dimensions and scale intact, such as a wrong
 constant or a swapped plus and minus. Offset units such as degrees Celsius are not supported.
 
 Usage:
   python dimensioncheck.py --selftest
-  python dimensioncheck.py --benchmark
+  python dimensioncheck.py --benchmark [--corpus PATH]
   python dimensioncheck.py --expr "ln(10)/k" --var k=1/day --result day
-Exit codes: 0 success, 1 a self-test failed or the expression has issues, 2 malformed input.
+Exit codes: 0 success, 1 a self-test failed, the expression has issues or a corpus formula is flagged,
+2 malformed input.
 """
 import argparse
 import ast
@@ -20,11 +21,15 @@ import re
 import sys
 from dataclasses import dataclass
 from fractions import Fraction
+from pathlib import Path
 from typing import Optional
 
-BASES = ("m", "kg", "s", "A", "K", "mol", "cd", "person")
+import yaml
+
+BASES = ("m", "kg", "s", "A", "K", "mol", "cd", "person", "co2e")
 ZERO = tuple(Fraction(0) for _ in BASES)
 SEED = 20261213
+DEFAULTCORPUS = Path(__file__).resolve().parent.parent / "examples" / "formulacorpus.yaml"
 
 
 class UnitError(ValueError):
@@ -51,6 +56,7 @@ UNITS = {
     "kg": unit(1, kg=1), "g": unit(1e-3, kg=1), "mg": unit(1e-6, kg=1), "ug": unit(1e-9, kg=1),
     "L": unit(1e-3, m=3), "mol": unit(1, mol=1), "mmol": unit(1e-3, mol=1), "K": unit(1, K=1),
     "kWh": unit(3.6e6, kg=1, m=2, s=-2), "person": unit(1, person=1),
+    "W": unit(1, kg=1, m=2, s=-3), "Pa": unit(1, kg=1, m=-1, s=-2), "kgco2e": unit(1, co2e=1),
 }
 ALTERNATES = {
     "mg": ["g", "kg", "ug"], "g": ["mg", "kg"], "kg": ["g", "mg"], "ug": ["mg"],
@@ -200,20 +206,18 @@ def check(expr: str, variables: dict, result: str) -> tuple:
     return ev.issues, got
 
 
-FORMULAS = [
-    {"name": "t90", "expr": "ln(10)/k", "vars": {"k": "1/day"}, "result": "day"},
-    {"name": "residualmargin", "expr": "(1 - g) - abs(x - c)/w", "vars": {"x": "mg/L", "c": "mg/L", "w": "mg/L", "g": "1"}, "result": "1"},
-    {"name": "langmuir", "expr": "qmax*K*C/(1 + K*C)", "vars": {"qmax": "mg/g", "K": "L/mg", "C": "mg/L"}, "result": "mg/g"},
-    {"name": "freshness", "expr": "exp(-dt/tau)", "vars": {"dt": "day", "tau": "day"}, "result": "1"},
-    {"name": "remaining", "expr": "exp(-k*t)", "vars": {"k": "1/day", "t": "day"}, "result": "1"},
-    {"name": "massbalance", "expr": "C*V", "vars": {"C": "mg/L", "V": "L"}, "result": "mg"},
-    {"name": "residencetime", "expr": "V/Q", "vars": {"V": "m^3", "Q": "m^3/day"}, "result": "day"},
-    {"name": "lagmodel", "expr": "100*(1 - exp(-k*(t - lag)))", "vars": {"k": "1/day", "t": "day", "lag": "day"}, "result": "1"},
-    {"name": "burden", "expr": "(E + ld*D + lc*C)/(P + eps)", "vars": {"E": "kWh", "ld": "kWh/h", "D": "h", "lc": "kWh", "C": "1", "P": "person", "eps": "person"}, "result": "kWh/person"},
-    {"name": "dose", "expr": "C*V/m", "vars": {"C": "mg/L", "V": "L", "m": "kg"}, "result": "mg/kg"},
-    {"name": "logreduction", "expr": "log10(C0/C1)", "vars": {"C0": "mg/L", "C1": "mg/L"}, "result": "1"},
-    {"name": "speed", "expr": "sqrt(2*g*h)", "vars": {"g": "m/s^2", "h": "m"}, "result": "m/s"},
-]
+def loadcorpus(path: Path) -> list:
+    try:
+        formulas = yaml.safe_load(path.read_text(encoding="utf-8"))["formulas"]
+    except (OSError, yaml.YAMLError, KeyError, TypeError) as err:
+        raise UnitError(f"cannot read the corpus {path}: {err}") from err
+    needed = {"formulaid", "expr", "vars", "result", "provenance", "source"}
+    for formula in formulas:
+        if not needed <= set(formula):
+            raise UnitError(f"formula {formula.get('formulaid')} lacks {sorted(needed - set(formula))}")
+    return formulas
+
+
 KINDS = ("dropfactor", "exponent", "swapmuldiv", "muladd", "swapaddsub", "wrongconstant")
 
 
@@ -299,31 +303,37 @@ def changesbehaviour(original: str, mutated: str, names: list, rng: random.Rando
     return False
 
 
-def benchmark(seed: int = SEED) -> dict:
+def benchmark(formulas: list, seed: int = SEED) -> dict:
     rng = random.Random(seed)
-    falsepositives = [f["name"] for f in FORMULAS if check(f["expr"], f["vars"], f["result"])[0]]
+    flagged = {}
+    for formula in formulas:
+        codes = sorted({code for code, _ in check(formula["expr"], formula["vars"], formula["result"])[0]})
+        if codes:
+            flagged[formula["formulaid"]] = codes
     stats = {kind: [0, 0, 0] for kind in KINDS + ("unitswap", "unitprefix")}
+    groups = {}
     misses = {}
-    for formula in FORMULAS:
+
+    def tally(kind: str, formula: dict, detected: bool, example: str) -> None:
+        stats[kind][0] += 1
+        stats[kind][1] += detected
+        group = groups.setdefault(formula["provenance"], [0, 0, 0])
+        group[0] += 1
+        group[1] += detected
+        if not detected:
+            group[2] += 1
+            misses.setdefault(kind, []).append(f"{formula['formulaid']}: {example}")
+
+    for formula in formulas:
         names = list(formula["vars"])
         for kind, expr, variables in expressionmutants(formula):
             if not changesbehaviour(formula["expr"], expr, names, rng):
                 stats[kind][2] += 1
                 continue
-            stats[kind][0] += 1
-            issues, _ = check(expr, variables, formula["result"])
-            if issues:
-                stats[kind][1] += 1
-            else:
-                misses.setdefault(kind, []).append(f"{formula['name']}: {expr}")
+            tally(kind, formula, bool(check(expr, variables, formula["result"])[0]), expr)
         for kind, expr, variables in declarationmutants(formula):
-            stats[kind][0] += 1
-            issues, _ = check(expr, variables, formula["result"])
-            if issues:
-                stats[kind][1] += 1
-            else:
-                misses.setdefault(kind, []).append(f"{formula['name']}: {variables}")
-    return {"seed": seed, "formulas": len(FORMULAS), "falsepositives": falsepositives, "stats": stats, "misses": misses}
+            tally(kind, formula, bool(check(expr, variables, formula["result"])[0]), str(variables))
+    return {"seed": seed, "formulas": len(formulas), "flagged": flagged, "stats": stats, "groups": groups, "misses": misses}
 
 
 SELFTESTS = [
@@ -362,7 +372,7 @@ def selftest() -> int:
 
 
 def report(result: dict) -> None:
-    print(f"seed {result['seed']}, {result['formulas']} correct formulas, false positives: {result['falsepositives'] or 'none'}")
+    print(f"seed {result['seed']}, {result['formulas']} formulas, formulas flagged as written: {result['flagged'] or 'none'}")
     print("operator | behaviour-changing mutants | detected | rate | equivalent mutants set aside")
     total = detected = 0
     for kind, (count, hits, equivalent) in result["stats"].items():
@@ -371,6 +381,9 @@ def report(result: dict) -> None:
         total += count
         detected += hits
     print(f"overall | {total} | {detected} | {detected / total:.2f}")
+    print("provenance | mutants | detected | rate")
+    for name, (count, hits, _) in sorted(result["groups"].items()):
+        print(f"{name} | {count} | {hits} | {hits / count:.2f}")
     for kind, examples in sorted(result["misses"].items()):
         print(f"missed {kind}: {len(examples)}, for example {examples[0]}")
 
@@ -379,6 +392,7 @@ def main(argv: Optional[list] = None) -> int:
     parser = argparse.ArgumentParser(description="Dimension and unit-scale checker.")
     parser.add_argument("--selftest", action="store_true")
     parser.add_argument("--benchmark", action="store_true")
+    parser.add_argument("--corpus", default=str(DEFAULTCORPUS))
     parser.add_argument("--expr")
     parser.add_argument("--var", action="append", default=[], help="name=unit")
     parser.add_argument("--result", default="1")
@@ -387,8 +401,9 @@ def main(argv: Optional[list] = None) -> int:
         if args.selftest:
             return selftest()
         if args.benchmark:
-            report(benchmark())
-            return 0
+            result = benchmark(loadcorpus(Path(args.corpus)))
+            report(result)
+            return 1 if result["flagged"] else 0
         if args.expr:
             variables = dict(item.split("=", 1) for item in args.var)
             issues, _ = check(args.expr, variables, args.result)
