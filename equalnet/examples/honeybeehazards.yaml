@@ -1,0 +1,22 @@
+surveynotes:
+  - "The US colony loss survey changed administrators; a university and an inspectors association now continue it, so figures across years may differ in method"
+  - "Loss rates from different countries and surveys use different methods and must not be compared directly"
+lossrecords:
+  - {recordid: us202324, region: "United States", period: "2023 to 2024", lossfraction: 0.551, source: "https://wpr-newsletter.beehiiv.com/p/countries-losing-their-honey-bee-colonies-fastest", sourcekind: secondary, claimclass: supplied}
+  - {recordid: us202425, region: "United States", period: "2024 to 2025", lossfraction: 0.556, source: "https://wpr-newsletter.beehiiv.com/p/countries-losing-their-honey-bee-colonies-fastest", sourcekind: secondary, claimclass: supplied}
+  - {recordid: us202526, region: "United States", period: "April 2025 to April 2026", lossfraction: 0.399, source: "https://wpr-newsletter.beehiiv.com/p/countries-losing-their-honey-bee-colonies-fastest", sourcekind: secondary, claimclass: supplied}
+  - {recordid: nz2024, region: "New Zealand", period: "2024", lossfraction: 0.108, deadcolonies: 57800, totalcolonies: 535185, source: "https://wpr-newsletter.beehiiv.com/p/countries-losing-their-honey-bee-colonies-fastest", sourcekind: secondary, claimclass: supplied}
+pesticide:
+  - {studyid: thiamethoxamhoming, finding: "Foragers given a sublethal dose of thiamethoxam were about two to three times more likely to die while away from the nest", source: "https://www.sciencedaily.com/releases/2012/03/120329141912.htm", sourcekind: secondary, claimclass: supplied}
+loadreferences:
+  - {refid: nectarload, species: honeybee, massmg: 35.0, source: "https://www.rfidjournal.com/news/rfid-helps-scientists-study-honeybees-homing-behavior/83452/"}
+guidelinemg: 2.0
+tags:
+  - {tagid: pchip, species: honeybee, massmg: 0.09, tagsperbee: 2, statedfractionofload: 0.56, source: "https://www.electronicdesign.com/technologies/components/article/21800189/rfid-tags-track-bee-behavior"}
+  - {tagid: rfid1356, species: honeybee, massmg: 2.4, tagsperbee: 1, statedfractionofload: null, source: "https://www.rfidjournal.com/news/rfid-helps-scientists-study-honeybees-homing-behavior/83452/"}
+  - {tagid: backpack, species: bumblebee, massmg: 102.0, tagsperbee: 1, statedfractionofload: null, source: "https://www.sciencedaily.com/releases/2018/12/181212134435.htm"}
+proposals:
+  - {proposalid: hiveweight, kind: hivesensor, tagref: null, alternativesconsidered: [], justification: "", expect: needsreview}
+  - {proposalid: tagpchip, kind: tag, tagref: pchip, alternativesconsidered: [hiveweight], justification: "", expect: needsreview}
+  - {proposalid: tagrfid, kind: tag, tagref: rfid1356, alternativesconsidered: [hiveweight], justification: "", expect: blocked}
+  - {proposalid: tagbackpack, kind: tag, tagref: backpack, alternativesconsidered: [], justification: "", expect: blocked}
