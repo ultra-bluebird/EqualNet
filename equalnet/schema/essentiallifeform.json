@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EqualNet essential lifeform registry",
+  "description": "Design proposal. Describes ecological roles as relationships, never as worth. Protections follow needs, not roles.",
+  "type": "object",
+  "required": ["registerid", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "registerid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,59}$"},
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["taxonid", "label", "kind", "standing", "tensionnote", "needs", "roles", "hazards"],
+        "additionalProperties": false,
+        "properties": {
+          "taxonid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,39}$"},
+          "label": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["species", "organismgroup", "collective"]},
+          "standing": {"const": "equal"},
+          "tensionnote": {"const": "Roles describe relationships and are not a measure of worth; protections follow needs."},
+          "needs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "hazards": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "unresolved": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "roles": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["roleid", "description", "relation", "claimclass", "evidenceneeded"],
+              "additionalProperties": false,
+              "properties": {
+                "roleid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,39}$"},
+                "description": {"type": "string", "minLength": 10},
+                "relation": {"enum": ["pollinates", "producesenergy", "isfedonby", "feedson", "filters", "shelters", "cyclesnutrients"]},
+                "claimclass": {"enum": ["established", "supplied", "assumed", "design"]},
+                "evidenceneeded": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+                "sourceurl": {"type": "string", "pattern": "^https://[^ ]+$"}
+              },
+              "allOf": [
+                {"if": {"properties": {"claimclass": {"enum": ["established", "supplied"]}}, "required": ["claimclass"]},
+                 "then": {"required": ["sourceurl"]}}
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
