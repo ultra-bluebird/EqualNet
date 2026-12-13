@@ -1,0 +1,73 @@
+parties:
+  - partyid: moonjellyfish
+    label: "Moon jellyfish, as an illustrative group"
+    existencestatus: existing
+    kind: jellyfish
+    standing: equal
+    capacityassumption: none
+    needs: ["water with enough dissolved oxygen"]
+    contexts: ["marine water column"]
+    communication: {channels: [], knownlimits: ["no method of asking is known"]}
+    unknowns: ["whether any form of welfare experience exists", "how to learn a preference"]
+    claimclass: assumption
+    relations: [{relationid: sharesenvironmentwith, target: coralreef}]
+    consent: {state: cannotbeasked, purpose: "review of assistive monitoring designs", privacyclass: primitivesonly, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: none, delegatedinputcountsasconsent: false}}
+  - partyid: humanhost
+    label: "A human host using assistive communication, as an illustration"
+    existencestatus: existing
+    kind: cybernetichost
+    standing: equal
+    capacityassumption: none
+    needs: ["accessible communication", "pacing chosen by the host"]
+    contexts: ["typed chat"]
+    communication: {channels: ["typed text", "assistive input"], knownlimits: []}
+    unknowns: []
+    claimclass: selfdescription
+    consent: {state: granted, purpose: "answering project questions", privacyclass: hostlocal, actionsallowed: ["answer questions about the project"], effectonstanding: none, effectonassistance: none, grantedby: selfassisted, grantedat: "2026-12-13T07:50:00Z", representation: {kind: selfassisted, delegatedinputcountsasconsent: false}}
+  - partyid: futurespecies
+    label: "A species that does not exist yet"
+    existencestatus: future
+    kind: otherorganism
+    standing: equal
+    capacityassumption: none
+    needs: []
+    communication: {channels: [], knownlimits: ["not applicable until it exists"]}
+    unknowns: ["whether it will exist", "its needs, habitat and communication"]
+    claimclass: assumption
+    consent: {state: cannotbeasked, purpose: "design review of long-term habitat protections", privacyclass: primitivesonly, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: none, delegatedinputcountsasconsent: false}}
+  - partyid: fictionalbeing
+    label: "A being from a story that never existed"
+    existencestatus: fictional
+    kind: other
+    standing: equal
+    capacityassumption: none
+    needs: []
+    communication: {channels: [], knownlimits: ["described only in the story"]}
+    unknowns: ["whether any needs outside the story are meaningful"]
+    claimclass: assumption
+    consent: {state: notasked, purpose: "none", privacyclass: primitivesonly, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: none, delegatedinputcountsasconsent: false}}
+  - partyid: coralreef
+    label: "A coral reef ecosystem, as an illustration"
+    existencestatus: existing
+    kind: ecosystem
+    standing: equal
+    capacityassumption: none
+    needs: ["water quality within tolerable ranges", "settlement surfaces for larvae"]
+    contexts: ["shallow tropical sea"]
+    communication: {channels: ["monitoring signals"], knownlimits: ["signals are not statements of preference"]}
+    unknowns: ["which of the reef's members hold needs not listed here"]
+    claimclass: assumption
+    relations: [{relationid: sharesenvironmentwith, target: moonjellyfish}]
+    consent: {state: delegatedinput, purpose: "advisory input on cleanup designs", privacyclass: boundedtelemetry, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: guardianbody, delegatedinputcountsasconsent: false, appointedby: unknown, limits: "advisory input only"}}
+  - partyid: superintelligence
+    label: "Superintelligence, as the project's position"
+    existencestatus: unknown
+    kind: superintelligence
+    standing: equal
+    capacityassumption: none
+    needs: []
+    contexts: ["project position: treated as a lifeform; not verified or disproven"]
+    communication: {channels: [], knownlimits: []}
+    unknowns: ["existence", "needs", "communication", "capacities"]
+    claimclass: projectpolicy
+    consent: {state: notasked, purpose: "none", privacyclass: primitivesonly, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: none, delegatedinputcountsasconsent: false}}
