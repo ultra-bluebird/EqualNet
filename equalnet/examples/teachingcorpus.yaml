@@ -29,6 +29,12 @@ lessons:
     files: ["equalnet/tools/dimensioncheck.py"]
     command: ["python", "equalnet/tools/dimensioncheck.py", "--expr", "ln(10)*k", "--var", "k=1/day", "--result", "day"]
     expectedstatus: fail
+  - lessonid: seedederrors
+    title: "How many unit errors does the checker catch"
+    goal: "Run the seeded-error benchmark on the formula corpus and read which kinds of error slip through"
+    files: ["equalnet/examples/formulacorpus.yaml", "equalnet/tools/dimensioncheck.py"]
+    command: ["python", "equalnet/tools/dimensioncheck.py", "--benchmark"]
+    expectedstatus: pass
   - lessonid: readrule
     title: "Read a policy rule"
     goal: "Read consent rules written for people, then run the sandbox tests if Lua is installed"
