@@ -2,8 +2,10 @@
 
 It tracks the exponents of nine base dimensions and a scale factor relative to SI units. It catches
 inconsistent sums, comparisons and results, transcendental functions of a quantity with units, and unit
-prefix mismatches. It cannot catch an error that keeps the dimensions and scale intact, such as a wrong
-constant or a swapped plus and minus. Offset units such as degrees Celsius are not supported.
+prefix mismatches. A bare non-zero number combined with a quantity that has units is reported separately
+as bare_literal, because project code often keeps units only in a variable name. Zero is compatible with
+any unit. It cannot catch an error that keeps the dimensions and scale intact, such as a wrong constant or
+a swapped plus and minus. Offset units such as degrees Celsius are not supported.
 
 Usage:
   python dimensioncheck.py --selftest
@@ -57,6 +59,7 @@ UNITS = {
     "L": unit(1e-3, m=3), "mol": unit(1, mol=1), "mmol": unit(1e-3, mol=1), "K": unit(1, K=1),
     "kWh": unit(3.6e6, kg=1, m=2, s=-2), "person": unit(1, person=1),
     "W": unit(1, kg=1, m=2, s=-3), "Pa": unit(1, kg=1, m=-1, s=-2), "kgco2e": unit(1, co2e=1),
+    "J": unit(1, kg=1, m=2, s=-2), "ppm": unit(1e-6),
 }
 ALTERNATES = {
     "mg": ["g", "kg", "ug"], "g": ["mg", "kg"], "kg": ["g", "mg"], "ug": ["mg"],
@@ -99,9 +102,28 @@ def literalvalue(node: ast.AST) -> Optional[Fraction]:
     return None
 
 
+def bareliteral(node: ast.AST) -> Optional[Fraction]:
+    if isinstance(node, ast.Constant) or (isinstance(node, ast.UnaryOp) and isinstance(node.operand, ast.Constant)):
+        return literalvalue(node)
+    return None
+
+
 class Evaluator:
     def __init__(self) -> None:
         self.issues = []
+
+    def compatible(self, left: Quantity, right: Quantity, lnode: ast.AST, rnode: ast.AST,
+                   dimcode: str, scalecode: str, what: str) -> None:
+        if left.dims != right.dims:
+            for node in (lnode, rnode):
+                literal = bareliteral(node)
+                if literal is not None:
+                    if literal != 0:
+                        self.flag("bare_literal", f"{what}: a bare number is combined with a quantity that has units")
+                    return
+            self.flag(dimcode, f"{what} differ in dimension")
+        elif not close(left.scale, right.scale):
+            self.flag(scalecode, f"{what} differ in unit scale")
 
     def flag(self, code: str, message: str) -> None:
         self.issues.append((code, message))
@@ -122,10 +144,7 @@ class Evaluator:
             return self.call(node, env)
         if isinstance(node, ast.Compare) and len(node.ops) == 1:
             left, right = self.quantity(node.left, env), self.quantity(node.comparators[0], env)
-            if left.dims != right.dims:
-                self.flag("compare_dimension", "the two sides of a comparison differ in dimension")
-            elif not close(left.scale, right.scale):
-                self.flag("compare_scale", "the two sides of a comparison differ in unit scale")
+            self.compatible(left, right, node.left, node.comparators[0], "compare_dimension", "compare_scale", "the two sides of a comparison")
             return ONE
         self.flag("unsupported_syntax", type(node).__name__)
         return ONE
@@ -143,10 +162,7 @@ class Evaluator:
             return power(base, exponent)
         left, right = self.quantity(node.left, env), self.quantity(node.right, env)
         if op in (ast.Add, ast.Sub):
-            if left.dims != right.dims:
-                self.flag("add_dimension", "terms of a sum differ in dimension")
-            elif not close(left.scale, right.scale):
-                self.flag("add_scale", "terms of a sum differ in unit scale")
+            self.compatible(left, right, node.left, node.right, "add_dimension", "add_scale", "terms of a sum")
             return left
         if op is ast.Mult:
             return mul(left, right)
@@ -170,11 +186,8 @@ class Evaluator:
         if name == "sqrt":
             return power(args[0], Fraction(1, 2))
         if name in ("min", "max"):
-            for other in args[1:]:
-                if other.dims != args[0].dims:
-                    self.flag("minmax_dimension", f"{name} arguments differ in dimension")
-                elif not close(other.scale, args[0].scale):
-                    self.flag("minmax_scale", f"{name} arguments differ in unit scale")
+            for index in range(1, len(args)):
+                self.compatible(args[0], args[index], node.args[0], node.args[index], "minmax_dimension", "minmax_scale", f"{name} arguments")
         return args[0]
 
 
@@ -306,10 +319,15 @@ def changesbehaviour(original: str, mutated: str, names: list, rng: random.Rando
 def benchmark(formulas: list, seed: int = SEED) -> dict:
     rng = random.Random(seed)
     flagged = {}
+    known = {}
     for formula in formulas:
         codes = sorted({code for code, _ in check(formula["expr"], formula["vars"], formula["result"])[0]})
-        if codes:
+        expected = sorted(formula.get("knownissues", []))
+        if codes and codes == expected:
+            known[formula["formulaid"]] = codes
+        elif codes or expected:
             flagged[formula["formulaid"]] = codes
+    formulas = [f for f in formulas if f["formulaid"] not in known]
     stats = {kind: [0, 0, 0] for kind in KINDS + ("unitswap", "unitprefix")}
     groups = {}
     misses = {}
@@ -333,7 +351,7 @@ def benchmark(formulas: list, seed: int = SEED) -> dict:
             tally(kind, formula, bool(check(expr, variables, formula["result"])[0]), expr)
         for kind, expr, variables in declarationmutants(formula):
             tally(kind, formula, bool(check(expr, variables, formula["result"])[0]), str(variables))
-    return {"seed": seed, "formulas": len(formulas), "flagged": flagged, "stats": stats, "groups": groups, "misses": misses}
+    return {"seed": seed, "formulas": len(formulas), "flagged": flagged, "known": known, "stats": stats, "groups": groups, "misses": misses}
 
 
 SELFTESTS = [
@@ -351,6 +369,11 @@ SELFTESTS = [
     ("x*y", {"x": "mg/L"}, "mg/L", {"unknown_variable"}),
     ("min(a, b)", {"a": "m", "b": "s"}, "m", {"minmax_dimension"}),
     ("a^2", {"a": "m"}, "m^2", set()),
+    ("x < 250.0", {"x": "kg/m/s"}, "1", {"bare_literal"}),
+    ("x > 0", {"x": "kg/m/s"}, "1", set()),
+    ("max(a, 1.0)", {"a": "m^3"}, "m^3", {"bare_literal"}),
+    ("old - sev*dk/scale", {"old": "ppm", "sev": "ppm", "dk": "ppm", "scale": "ppm"}, "ppm", set()),
+    ("old - sev*dk", {"old": "ppm", "sev": "ppm", "dk": "ppm"}, "ppm", {"add_scale"}),
 ]
 
 
@@ -372,7 +395,8 @@ def selftest() -> int:
 
 
 def report(result: dict) -> None:
-    print(f"seed {result['seed']}, {result['formulas']} formulas, formulas flagged as written: {result['flagged'] or 'none'}")
+    print(f"seed {result['seed']}, {result['formulas']} formulas mutated, unexpected findings in the corpus: {result['flagged'] or 'none'}")
+    print(f"known findings, not mutated: {result['known'] or 'none'}")
     print("operator | behaviour-changing mutants | detected | rate | equivalent mutants set aside")
     total = detected = 0
     for kind, (count, hits, equivalent) in result["stats"].items():
