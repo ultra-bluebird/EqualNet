@@ -6,7 +6,7 @@ formulas:
     provenance: projectinterface
     source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
     original: "Inputs specific_humidity_kg_per_kg, wind_u_m_per_s, pressure_thickness_pa; output ivt_x_kg_m_s"
-    note: "Formula reconstructed from the standard definition of integrated vapor transport for one layer; the implementation was not read"
+    note: "Formula reconstructed from the standard definition of integrated vapor transport for one layer. The implementation note was found, but the lines that compute the x and y components were omitted from the excerpt"
   - formulaid: hydraulicpower
     expr: "rho*g*Q*H"
     vars: {rho: "kg/m^3", g: "m/s^2", Q: "m^3/s", H: "m"}
@@ -14,7 +14,7 @@ formulas:
     provenance: projectinterface
     source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
     original: "Inputs flow_m3_per_s, total_dynamic_head_m; output hydraulic_power_w"
-    note: "Formula reconstructed from the standard definition; the density and gravity inputs are not visible in the test"
+    note: "Formula reconstructed from the standard definition. The implementation note shows a default water density of 997.0 kg/m^3 with a 950 to 1050 range, but the lines that compute power were omitted from the excerpt"
   - formulaid: electricpower
     expr: "rho*g*Q*H/eta"
     vars: {rho: "kg/m^3", g: "m/s^2", Q: "m^3/s", H: "m", eta: "1"}
@@ -56,13 +56,103 @@ formulas:
     original: "Inputs grid_carbon_intensity_kgco2e_per_kwh, renewable_fraction; output carbon_intensity_kgco2e_per_m3"
     note: "Reconstructed; how the renewable fraction enters is not visible in the test"
   - formulaid: ivtclass
-    expr: "ivt >= thr"
+    expr: "ivt < thr"
     vars: {ivt: "kg/m/s", thr: "kg/m/s"}
     result: "1"
-    provenance: projectinterface
-    source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
-    original: "classify_moisture_transport is called with 249.99, 250.0 and 500.0 and returns low, elevated and high"
-    note: "The threshold units are assumed to match the IVT magnitude units"
+    provenance: projectformula
+    source: "# So, I am trying to think of a useful, earth-savi (2).md"
+    original: "if ivt_magnitude_kg_m_s < 250.0 ... if ivt_magnitude_kg_m_s < 500.0 (low, elevated, high)"
+    note: "As written the thresholds are bare numbers; here the threshold is declared with the unit its variable name implies. The bare form is the next entry"
+  - formulaid: ivtclassliteral
+    expr: "ivt < 250.0"
+    vars: {ivt: "kg/m/s"}
+    result: "1"
+    knownissues: [bare_literal]
+    provenance: projectformula
+    source: "# So, I am trying to think of a useful, earth-savi (2).md"
+    original: "if ivt_magnitude_kg_m_s < 250.0 then category low"
+    note: "Known finding: the unit lives only in the variable name, so a bare 250.0 is compared with a quantity that has units"
+  - formulaid: deliveryefficiency
+    expr: "vdel/max(vsent, 1.0)"
+    vars: {vdel: "m^3", vsent: "m^3"}
+    result: "1"
+    knownissues: [bare_literal]
+    provenance: projectformula
+    source: "# So, I am trying to think of a useful, earth-savi (2).md"
+    original: "water_delivery_efficiency = delivered_volume_m3 / math.max(sent_volume_m3, 1.0)"
+    note: "Known finding: the 1.0 floor guards a division and implicitly means one cubic metre"
+  - formulaid: weightedmean
+    expr: "(x1*dp1 + x2*dp2)/(dp1 + dp2)"
+    vars: {x1: "kg/kg", x2: "kg/kg", dp1: "Pa", dp2: "Pa"}
+    result: "kg/kg"
+    provenance: projectformula
+    source: "# So, I am trying to think of a useful, earth-savi (2).md"
+    original: "weighted_mean: numerator accumulates extractor(sample) * pressure_thickness_pa, denominator accumulates pressure_thickness_pa, result numerator / denominator"
+    note: "Two samples shown; the loop sums over any number"
+  - formulaid: ecosafetydistance
+    expr: "(r1 - m1)**2/v1 + (r2 - m2)**2/v2"
+    vars: {r1: "1", m1: "1", v1: "1", r2: "1", m2: "1", v2: "1"}
+    result: "1"
+    provenance: projectformula
+    source: "crates/cyboquatic-ecosafety/src/ecosafety_covariance_frame.rs"
+    original: "d2 = sum over coordinates of (x_j - m_j)^2 / var_j, using a diagonal covariance"
+    note: "Two of the seven coordinates shown. The variance here is the variance of a risk coordinate, which is dimensionless"
+  - formulaid: samplevariance
+    expr: "s/(n - 1)"
+    vars: {s: "1", n: "1"}
+    result: "1"
+    provenance: projectformula
+    source: "crates/cyboquatic-ecosafety/src/ecosafety_covariance_frame.rs"
+    original: "denom = n - 1.0; var = (sum of squared deviations / denom).max(1.0e-6)"
+    note: "The 1.0e-6 floor is left out"
+  - formulaid: karmaburn
+    expr: "old - sev*dk/scale"
+    vars: {old: "ppm", sev: "ppm", dk: "ppm", scale: "ppm"}
+    result: "ppm"
+    provenance: projectformula
+    source: "crates/karma_corridor/src/lib.rs"
+    original: "burn = (severity * delta_k) / SCALE with SCALE = 1_000_000; result = old.saturating_sub(burn)"
+    note: "Fixed-point values scaled by 1,000,000 are declared in parts per million so the checker can track the rescaling. The clamp to SCALE and the saturating subtraction are left out"
+  - formulaid: corridornormalize
+    expr: "(x - safe)/(critical - safe)"
+    vars: {x: "mg/L", safe: "mg/L", critical: "mg/L"}
+    result: "1"
+    provenance: projectformula
+    source: "rd-effect/lyapunov_residual_limits.py"
+    original: "normalize: min(1.0, max(0.0, (x - safe) / (critical - safe)))"
+    note: "That file says it is a locally defined toy model and does not read the real implementation. The unit mg/L is an example; any one consistent unit works. The clamp is left out"
+  - formulaid: creepstep
+    expr: "min(1.0, sqrt(r**2 + eps/w))"
+    vars: {r: "1", eps: "1", w: "1"}
+    result: "1"
+    provenance: projectformula
+    source: "rd-effect/lyapunov_residual_limits.py"
+    original: "creeping_trajectory: min(1.0, math.sqrt(path[-1] ** 2 + eps / weight))"
+    note: "Toy model, as above"
+  - formulaid: pfasvanthoff
+    expr: "k0ref*exp(-dh/rgas*(1/tk - 1/tref))"
+    vars: {k0ref: "L/kg", dh: "J/mol", rgas: "J/mol/K", tk: "K", tref: "K"}
+    result: "L/kg"
+    provenance: projectformula
+    source: "1. __Fractional-Order Lyapunov Residual___ Formula.md"
+    original: "K0(T) = K0(Tref) exp[-dH_sorp / R (1/T_K - 1/Tref_K)]"
+    note: "K_app is a ratio of mass per dry EPS mass to concentration per volume, so L/kg is assumed"
+  - formulaid: ionicfactor
+    expr: "exp(beta*(sqrt(I) - sqrt(Iref)))"
+    vars: {beta: "L^0.5/mol^0.5", I: "mol/L", Iref: "mol/L"}
+    result: "1"
+    provenance: projectformula
+    source: "1. __Fractional-Order Lyapunov Residual___ Formula.md"
+    original: "Phi_I(I) = exp[beta_I (sqrt(I) - sqrt(I_ref))] with I in mol per litre"
+    note: "The file leaves the units of beta open. A square root of ionic strength has units, so beta must carry the inverse of them; that unit is assumed here"
+  - formulaid: docfactor
+    expr: "1/(1 + gamma*cdoc)"
+    vars: {gamma: "L/mg", cdoc: "mg/L"}
+    result: "1"
+    provenance: projectformula
+    source: "1. __Fractional-Order Lyapunov Residual___ Formula.md"
+    original: "Phi_DOC = 1 / (1 + gamma_DOC C_DOC)"
+    note: "The file does not state units for the coefficient; litres per milligram is assumed with DOC in mg/L"
   - formulaid: nbalancelow
     expr: "intakelow - (urinaryhigh + fecalhigh + integhigh)"
     vars: {intakelow: "g", urinaryhigh: "g", fecalhigh: "g", integhigh: "g"}
