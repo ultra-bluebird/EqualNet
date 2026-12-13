@@ -1,0 +1,30 @@
+- {entryid: honeybee, kind: species, label: Western honeybee, existencestatus: existing, needs: [forage, nesting cavity], context: temperate meadows and orchards}
+- {entryid: beecolony, kind: collective, label: Honeybee colony, existencestatus: existing, relations: [{target: honeybee, relation: memberof}]}
+- {entryid: workerbee, kind: individual, label: Individual worker bee, existencestatus: existing, communication: [dance, pheromone]}
+- {entryid: phytoplankton, kind: organismgroup, label: Phytoplankton community, existencestatus: existing, needs: [light, nutrients]}
+- {entryid: zooplankton, kind: organismgroup, label: Zooplankton community, existencestatus: existing, context: open water column}
+- {entryid: moonjelly, kind: species, label: Moon jellyfish, existencestatus: existing, claims: [{text: The cited lab reports no central nervous system or nociceptors in this genus, claimclass: supplied}], unresolved: [welfare evidence for other jellyfish genera]}
+- {entryid: upsidedownjelly, kind: species, label: Upside-down jellyfish, existencestatus: existing, context: shallow lagoons, unresolved: [welfare evidence not established here]}
+- {entryid: seanettle, kind: species, label: Sea nettle, existencestatus: existing, unresolved: [welfare evidence not established here]}
+- {entryid: lagoonjelly, kind: species, label: Lagoon jellyfish, existencestatus: existing, unresolved: [welfare evidence not established here]}
+- {entryid: onemoonjelly, kind: individual, label: One moon jellyfish, existencestatus: existing, embodiment: bell with radial muscle}
+- {entryid: oysterreef, kind: ecosystem, label: Oyster reef, existencestatus: existing, needs: [clean water, hard substrate]}
+- {entryid: kelpforest, kind: ecosystem, label: Kelp forest, existencestatus: existing, needs: [cool water, light]}
+- {entryid: seagrassmeadow, kind: ecosystem, label: Seagrass meadow, existencestatus: existing, needs: [light, stable sediment]}
+- {entryid: coralcolony, kind: collective, label: Coral colony, existencestatus: existing, relations: [{target: coralmicrobiome, relation: hosts}]}
+- {entryid: coralmicrobiome, kind: organismgroup, label: Coral microbiome, existencestatus: existing}
+- {entryid: humpback, kind: species, label: Humpback whale, existencestatus: existing, communication: [song], needs: [safe migration routes]}
+- {entryid: greyseal, kind: individual, label: Grey seal, existencestatus: existing, needs: [haul out sites, free movement]}
+- {entryid: seaturtle, kind: species, label: Sea turtle, existencestatus: existing, needs: [nesting beaches]}
+- {entryid: humanhost, kind: cyberhost, label: Human cybernetic host, existencestatus: selfdescribed, selfdescription: Voluntary description given by the host, privacyclass: hostlocal, consentscope: {purpose: assistance, retentiondays: 0, revocable: true}}
+- {entryid: learnedhost, kind: cyberhost, label: Host with learned control cues, existencestatus: selfdescribed, privacyclass: hostlocal}
+- {entryid: companionhost, kind: cyberhost, label: Host with companion integration, existencestatus: selfdescribed, relations: [{target: superintelligence, relation: companionwith}]}
+- {entryid: superintelligence, kind: superintelligence, label: Superintelligence, existencestatus: selfdescribed, claims: [{text: Treated as a lifeform in this project's vocabulary, claimclass: policy}], unresolved: [outside evidence on this kind of lifeform is limited]}
+- {entryid: companionsi, kind: superintelligence, label: Superintelligence companion, existencestatus: selfdescribed, relations: [{target: companionhost, relation: companionof}]}
+- {entryid: reefswimmer, kind: species, label: Hypothetical reef swimmer, existencestatus: hypothetical, context: warm shallow reef, unresolved: [capacities not assumed]}
+- {entryid: deepdweller, kind: species, label: Undiscovered deep-sea species, existencestatus: undiscovered, context: abyssal plain}
+- {entryid: stellersseacow, kind: species, label: Steller's sea cow, existencestatus: extinct, context: cold coastal kelp}
+- {entryid: fungalnetwork, kind: organismgroup, label: Soil fungal network, existencestatus: existing, needs: [organic matter, moisture]}
+- {entryid: monarch, kind: species, label: Monarch butterfly, existencestatus: existing, needs: [milkweed, migration corridor]}
+- {entryid: antcolony, kind: collective, label: Ant colony, existencestatus: existing, communication: [pheromone trails]}
+- {entryid: bat, kind: species, label: Insect-eating bat, existencestatus: existing, communication: [echolocation]}
