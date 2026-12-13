@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EqualNet limitation entry",
+  "description": "Design proposal. One recorded limitation. An unresolved impact stays open for separate review and can never be marked accepted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["limitid", "statement", "type", "scope", "status", "impact", "evidencelabel", "implementationstatus", "reviewneeded"],
+  "properties": {
+    "limitid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,59}$"},
+    "statement": {"type": "string", "minLength": 10},
+    "type": {"enum": ["datalimit", "methodlimit", "evidencelimit", "authoritylimit", "testlimit", "scopelimit"]},
+    "scope": {"type": "string", "minLength": 1},
+    "status": {"enum": ["open", "mitigated", "accepted", "closed"]},
+    "impact": {"enum": ["noneknown", "bounded", "unresolved"]},
+    "evidencelabel": {"enum": ["Verified", "Partial", "Unsupported"]},
+    "implementationstatus": {"enum": ["Implemented", "DesignedOnly", "NotBuilt"]},
+    "reviewneeded": {"type": "boolean"},
+    "closureevidence": {"type": "string", "minLength": 1},
+    "acceptedby": {"type": "string", "minLength": 1},
+    "acceptancereview": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"enum": ["mitigated", "closed"]}}, "required": ["status"]},
+     "then": {"required": ["closureevidence"]}},
+    {"if": {"properties": {"status": {"const": "accepted"}}, "required": ["status"]},
+     "then": {"required": ["acceptedby", "acceptancereview"], "properties": {"impact": {"enum": ["noneknown", "bounded"]}}}},
+    {"if": {"properties": {"impact": {"const": "unresolved"}}, "required": ["impact"]},
+     "then": {"properties": {"reviewneeded": {"const": true}}}}
+  ]
+}
