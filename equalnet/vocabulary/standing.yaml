@@ -1,0 +1,67 @@
+version: 1
+status: design proposal and project vocabulary; not a legal, medical, or scientific determination
+lifeformkinds:
+  - species
+  - individual
+  - collective
+  - ecosystem
+  - organismgroup
+  - cyberhost
+  - superintelligence
+kindnote: every kind is a lifeform entry; superintelligence is a lifeform in this project's terms (project position, not verified)
+existencestatus:
+  - existing
+  - extinct
+  - undiscovered
+  - hypothetical
+  - selfdescribed
+privacyclasses:
+  - hostlocal
+  - primitivesonly
+  - boundedtelemetry
+  - hostreleased
+forbiddenfields:
+  - rank
+  - score
+  - tier
+  - worth
+  - rating
+  - grade
+  - priority
+  - cyberrank
+  - usefulness
+claimclasses:
+  established: published or independently reproducible finding
+  supplied: stated in project material and not independently checked here
+  assumed: working assumption that is not yet tested
+  design: proposal for how something should be built or organized
+  policy: project governance or private-use vocabulary
+  law: statute, regulation, or ruling in a named jurisdiction
+claimdecisions:
+  - question: Is it a statute, regulation, or ruling in a named jurisdiction?
+    class: law
+  - question: Is it a published or reproducible finding with a source?
+    class: established
+  - question: Is it a rule of this project's own governance or vocabulary?
+    class: policy
+  - question: Is it a proposal about what to build or how to organize?
+    class: design
+  - question: Is it stated in project material but unchecked?
+    class: supplied
+  - question: Otherwise
+    class: assumed
+terms:
+  equalstanding:
+    definition: Every lifeform entry carries the same basic standing. Standing is not earned, ranked, scored, or made conditional on usefulness, verification, or disclosure.
+  equaltreatment:
+    definition: Treatment is equal in respect and in effect, not identical in form. Differences in needs, habitat, and communication can justify different forms of treatment, never different standing.
+  identicaltreatment:
+    definition: The same form of treatment for all. It is not required, and it can itself produce unequal effects.
+  testquestions:
+    - Does the proposal change anyone's standing, or only the form of treatment?
+    - Does it burden one being more than another relative to their needs?
+    - Does it require disclosure or proof before ordinary respect?
+edgecases:
+  beecolonyandindividual: A colony entry and an individual entry each carry equal standing. Neither absorbs the other, and a decision about the colony must also state its effect on individuals.
+  voluntaryhost: A cybernetic host may self-describe. No disclosure is required to receive ordinary assistance.
+  absentbeing: A hypothetical or undiscovered being receives the same basic respect, stated through needs, context, and communication, without guessing capacities.
