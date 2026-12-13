@@ -1,0 +1,16 @@
+fields:
+  timezone: {cardinality: 24, covers: []}
+  preferredlanguage: {cardinality: 200, covers: []}
+  fullname: {cardinality: 1000000, covers: []}
+  birthdate: {cardinality: 36500, covers: [agegroup]}
+  agegroup: {cardinality: 6, covers: []}
+  city: {cardinality: 10000, covers: []}
+  deviceid: {cardinality: 4294967296, covers: []}
+tasks:
+  - {name: greeting, required: [], released: [], expectexcessbits: 0.0, expectcovered: true}
+  - {name: remindertask, required: [timezone], released: [timezone], expectexcessbits: 0.0, expectcovered: true}
+  - {name: remindertaskoverreach, required: [timezone], released: [timezone, fullname], expectexcessbits: 19.9316, expectcovered: true}
+  - {name: agegatecoarse, required: [agegroup], released: [agegroup], expectexcessbits: 0.0, expectcovered: true}
+  - {name: agegatefine, required: [agegroup], released: [birthdate], expectexcessbits: 12.5704, expectcovered: true}
+  - {name: missingrequired, required: [timezone, preferredlanguage], released: [timezone], expectexcessbits: null, expectcovered: false}
+  - {name: deviceleak, required: [], released: [deviceid], expectexcessbits: 32.0, expectcovered: true}
