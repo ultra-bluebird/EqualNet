@@ -1,0 +1,233 @@
+formulas:
+  - formulaid: ivtx
+    expr: "q*u*dp/g"
+    vars: {q: "kg/kg", u: "m/s", dp: "Pa", g: "m/s^2"}
+    result: "kg/m/s"
+    provenance: projectinterface
+    source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
+    original: "Inputs specific_humidity_kg_per_kg, wind_u_m_per_s, pressure_thickness_pa; output ivt_x_kg_m_s"
+    note: "Formula reconstructed from the standard definition of integrated vapor transport for one layer; the implementation was not read"
+  - formulaid: hydraulicpower
+    expr: "rho*g*Q*H"
+    vars: {rho: "kg/m^3", g: "m/s^2", Q: "m^3/s", H: "m"}
+    result: "W"
+    provenance: projectinterface
+    source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
+    original: "Inputs flow_m3_per_s, total_dynamic_head_m; output hydraulic_power_w"
+    note: "Formula reconstructed from the standard definition; the density and gravity inputs are not visible in the test"
+  - formulaid: electricpower
+    expr: "rho*g*Q*H/eta"
+    vars: {rho: "kg/m^3", g: "m/s^2", Q: "m^3/s", H: "m", eta: "1"}
+    result: "W"
+    provenance: projectinterface
+    source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
+    original: "Input pump_efficiency; output electric_power_w, asserted larger than hydraulic_power_w"
+    note: "Reconstructed; the test only asserts that electrical power exceeds hydraulic power"
+  - formulaid: energykwh
+    expr: "rho*g*Q*H/eta*hours/whperkwh"
+    vars: {rho: "kg/m^3", g: "m/s^2", Q: "m^3/s", H: "m", eta: "1", hours: "h", whperkwh: "W*h/kWh"}
+    result: "kWh"
+    provenance: projectinterface
+    source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
+    original: "Input hours; carbon intensity given per kWh"
+    note: "The watt-hour to kilowatt-hour factor is declared as a variable with a unit so the checker can see the conversion"
+  - formulaid: sentvolume
+    expr: "Q*hours*sperh"
+    vars: {Q: "m^3/s", hours: "h", sperh: "s/h"}
+    result: "m^3"
+    provenance: projectinterface
+    source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
+    original: "Output sent_volume_m3 from flow_m3_per_s and hours"
+    note: "Reconstructed; the seconds-per-hour factor is declared as a variable with a unit"
+  - formulaid: deliveredvolume
+    expr: "Q*hours*sperh*(1 - leak)"
+    vars: {Q: "m^3/s", hours: "h", sperh: "s/h", leak: "1"}
+    result: "m^3"
+    provenance: projectinterface
+    source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
+    original: "Input leakage_fraction; output delivered_volume_m3, asserted smaller than sent_volume_m3"
+    note: "Reconstructed; the test only asserts that delivered volume is smaller than sent volume"
+  - formulaid: carbonperm3
+    expr: "rho*g*Q*H/eta*hours/whperkwh*ci*(1 - ren)/(Q*hours*sperh*(1 - leak))"
+    vars: {rho: "kg/m^3", g: "m/s^2", Q: "m^3/s", H: "m", eta: "1", hours: "h", whperkwh: "W*h/kWh", ci: "kgco2e/kWh", ren: "1", sperh: "s/h", leak: "1"}
+    result: "kgco2e/m^3"
+    provenance: projectinterface
+    source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
+    original: "Inputs grid_carbon_intensity_kgco2e_per_kwh, renewable_fraction; output carbon_intensity_kgco2e_per_m3"
+    note: "Reconstructed; how the renewable fraction enters is not visible in the test"
+  - formulaid: ivtclass
+    expr: "ivt >= thr"
+    vars: {ivt: "kg/m/s", thr: "kg/m/s"}
+    result: "1"
+    provenance: projectinterface
+    source: "tests/cyboquatic_moisture_ecosystem_model_test.lua"
+    original: "classify_moisture_transport is called with 249.99, 250.0 and 500.0 and returns low, elevated and high"
+    note: "The threshold units are assumed to match the IVT magnitude units"
+  - formulaid: nbalancelow
+    expr: "intakelow - (urinaryhigh + fecalhigh + integhigh)"
+    vars: {intakelow: "g", urinaryhigh: "g", fecalhigh: "g", integhigh: "g"}
+    result: "g"
+    provenance: projectinterface
+    source: "tests/nutrition/nitrogen_accounting_test.lua"
+    original: "Intake 12 to 13, urinary 8 to 9, fecal 1 to 1.2, integumentary 0.3 to 0.5 (grams of nitrogen); est_balance_low_g_n is asserted to be 1.3"
+    note: "Reconstructed from the asserted numbers: 12 - (9 + 1.2 + 0.5) = 1.3. The mass is grams of nitrogen"
+  - formulaid: nbalancehigh
+    expr: "intakehigh - (urinarylow + fecallow + integlow)"
+    vars: {intakehigh: "g", urinarylow: "g", fecallow: "g", integlow: "g"}
+    result: "g"
+    provenance: projectinterface
+    source: "tests/nutrition/nitrogen_accounting_test.lua"
+    original: "est_balance_high_g_n is asserted to be 3.7"
+    note: "Reconstructed from the asserted numbers: 13 - (8 + 1 + 0.3) = 3.7"
+  - formulaid: nitrogeninterval
+    expr: "tend - tstart"
+    vars: {tend: "s", tstart: "s"}
+    result: "s"
+    provenance: projectinterface
+    source: "tests/nutrition/nitrogen_accounting_test.lua"
+    original: "interval_start_s 0 and interval_end_s 86400; est_interval_duration_s is asserted to be 86400"
+    note: "Reconstructed from the asserted numbers"
+  - formulaid: leadtime
+    expr: "tcollapse - tblock"
+    vars: {tcollapse: "day", tblock: "day"}
+    result: "day"
+    provenance: projectformula
+    source: "san_carlos_retrospective_validation_protocol.md"
+    original: "LeadTime = t_documented ecological collapse - t_first high-confidence corridor block"
+    note: "The protocol does not state a time unit; days are assumed here"
+  - formulaid: lyapunov
+    expr: "w1*r1**2 + w2*r2**2 + w3*r3**2"
+    vars: {w1: "1", w2: "1", w3: "1", r1: "1", r2: "1", r3: "1"}
+    result: "1"
+    provenance: projectformula
+    source: "this-research-focuses-on-the-c-ZWoO1V.iTimS1VJapTpELw.md"
+    original: "V_t = sum of w_j r_j squared, with each r_x in the unit interval"
+    note: "Three planes shown; the sum has any number of terms"
+  - formulaid: safestep
+    expr: "v1 <= v0 + eps"
+    vars: {v1: "1", v0: "1", eps: "1"}
+    result: "1"
+    provenance: projectformula
+    source: "this-research-focuses-on-the-c-ZWoO1V.iTimS1VJapTpELw.md"
+    original: "an action is rejected if V_{t+1} > V_t + epsilon"
+    note: "Written as the accepted case"
+  - formulaid: ecoimpact
+    expr: "1 - rmax"
+    vars: {rmax: "1"}
+    result: "1"
+    provenance: projectformula
+    source: "this-research-focuses-on-the-c-ZWoO1V.iTimS1VJapTpELw.md"
+    original: "E = 1 - R_max"
+    note: "None"
+  - formulaid: burden
+    expr: "(E + ld*D + lc*C)/(P + eps)"
+    vars: {E: "kWh", ld: "kWh/h", D: "h", lc: "kWh", C: "1", P: "person", eps: "person"}
+    result: "kWh/person"
+    provenance: projectformula
+    source: "### Object INF-05_ Essential Service Load Shedding.md"
+    original: "x_i = (E_unserved + lambda_d D + lambda_c C + lambda_a A) / (P + epsilon), with E in kWh, D in hours, C a count or severity-weighted duration"
+    note: "The excerpt does not give units for the lambda weights. They must carry units for the sum to agree, so these units are assumed. The A term is left out"
+  - formulaid: freshness
+    expr: "exp(-dt/tau)"
+    vars: {dt: "day", tau: "day"}
+    result: "1"
+    provenance: projectformula
+    source: "Muse/computer-agent-work/host-veto-consent-scope-selective-findings-2026-12-07.md"
+    original: "Freshness f = exp(-dt/tau) gates promotion only"
+    note: "Time units are assumed to match; the note leaves tau unresolved"
+  - formulaid: clearancerate
+    expr: "ln(1000)/texit"
+    vars: {texit: "h"}
+    result: "1/h"
+    provenance: projectformula
+    source: "Muse/computer-agent-work/host-veto-consent-scope-selective-findings-2026-12-07.md"
+    original: "Exiting to 1e-3 in 12 h needs k >= ln(1000)/12, about 0.576 per hour"
+    note: "None"
+  - formulaid: meanresidence
+    expr: "1/k"
+    vars: {k: "1/h"}
+    result: "h"
+    provenance: projectformula
+    source: "Muse/computer-agent-work/host-veto-consent-scope-selective-findings-2026-12-07.md"
+    original: "a mean residence of about 1.74 h"
+    note: "None"
+  - formulaid: t90
+    expr: "ln(10)/k"
+    vars: {k: "1/day"}
+    result: "day"
+    provenance: thread
+    source: "this conversation, material degradation kinetics"
+    original: "t90 = ln(10)/k for a first-order fit with a 100 percent plateau and no lag"
+    note: "From the earlier kinetics tool in this thread, not read from a project file"
+  - formulaid: remaining
+    expr: "exp(-k*t)"
+    vars: {k: "1/day", t: "day"}
+    result: "1"
+    provenance: thread
+    source: "this conversation, material degradation kinetics"
+    original: "first-order remaining fraction"
+    note: "None"
+  - formulaid: lagmodel
+    expr: "100*(1 - exp(-k*(t - lag)))"
+    vars: {k: "1/day", t: "day", lag: "day"}
+    result: "1"
+    provenance: thread
+    source: "this conversation, material degradation kinetics"
+    original: "lag-phase model, percent degraded"
+    note: "Percent is treated as dimensionless"
+  - formulaid: residualmargin
+    expr: "(1 - g) - abs(x - c)/w"
+    vars: {x: "mg/L", c: "mg/L", w: "mg/L", g: "1"}
+    result: "1"
+    provenance: thread
+    source: "this conversation, corridor calibration"
+    original: "placeholder residual r = |x - c| / w, accepted if r <= 1 - g"
+    note: "A placeholder, not the project's corridor definition"
+  - formulaid: langmuir
+    expr: "qmax*K*C/(1 + K*C)"
+    vars: {qmax: "mg/g", K: "L/mg", C: "mg/L"}
+    result: "mg/g"
+    provenance: thread
+    source: "this conversation, capture and sorption"
+    original: "Langmuir isotherm"
+    note: "From the earlier sorption tool in this thread"
+  - formulaid: massbalance
+    expr: "C*V"
+    vars: {C: "mg/L", V: "L"}
+    result: "mg"
+    provenance: textbook
+    source: "standard definition"
+    original: "mass equals concentration times volume"
+    note: "None"
+  - formulaid: residencetime
+    expr: "V/Q"
+    vars: {V: "m^3", Q: "m^3/day"}
+    result: "day"
+    provenance: textbook
+    source: "standard definition"
+    original: "hydraulic residence time"
+    note: "None"
+  - formulaid: dose
+    expr: "C*V/m"
+    vars: {C: "mg/L", V: "L", m: "kg"}
+    result: "mg/kg"
+    provenance: textbook
+    source: "standard definition"
+    original: "dose per body mass"
+    note: "None"
+  - formulaid: logreduction
+    expr: "log10(C0/C1)"
+    vars: {C0: "mg/L", C1: "mg/L"}
+    result: "1"
+    provenance: textbook
+    source: "standard definition"
+    original: "log reduction"
+    note: "None"
+  - formulaid: speed
+    expr: "sqrt(2*g*h)"
+    vars: {g: "m/s^2", h: "m"}
+    result: "m/s"
+    provenance: textbook
+    source: "standard definition"
+    original: "Torricelli speed"
+    note: "None"
