@@ -1,0 +1,24 @@
+unit: "mg O2 per litre"
+direction: "higher oxygen is better for the refuge fraction; a larger refuge fraction is better"
+conventionalthreshold: 2.0
+conventionalnote: "The conventional 2 mg per litre hypoxia definition is below the empirical sublethal and lethal thresholds for half of the species tested in one comparative analysis"
+conventionalsource: "https://marine.gov.scot/sma/content/thresholds-hypoxia-marine-biodiversity"
+thresholds:
+  - {thresholdid: allmeanlc50, taxon: "all organisms tested", measure: "mean median lethal concentration", mean: 2.05, se: 0.09, source: "https://www.pnas.org/doi/10.1073/pnas.0803833105", claimclass: supplied}
+  - {thresholdid: fishlc50, taxon: "fish", measure: "mean median lethal concentration", mean: 1.54, se: 0.07, source: "https://www.pnas.org/doi/10.1073/pnas.0803833105", claimclass: supplied}
+  - {thresholdid: fishsublethal, taxon: "fish", measure: "mean median sublethal concentration", mean: 4.41, se: 0.39, source: "https://www.pnas.org/doi/10.1073/pnas.0803833105", claimclass: supplied}
+  - {thresholdid: molluscsublethal, taxon: "molluscs", measure: "mean median sublethal concentration", mean: 1.99, se: 0.16, source: "https://www.pnas.org/doi/10.1073/pnas.0803833105", claimclass: supplied}
+gaps:
+  - "No threshold values were retrieved for jellyfish, honeybee-related habitats, or plankton communities"
+  - "A secondary summary says crustaceans and echinoderms are typically more sensitive than annelids, molluscs and cnidarians, but no values were retrieved for that statement"
+profile:
+  - {layer: 1, o2: 8.0, volume: 1.0}
+  - {layer: 2, o2: 7.0, volume: 1.0}
+  - {layer: 3, o2: 6.0, volume: 1.0}
+  - {layer: 4, o2: 5.0, volume: 1.0}
+  - {layer: 5, o2: 4.0, volume: 1.0}
+  - {layer: 6, o2: 3.0, volume: 1.0}
+  - {layer: 7, o2: 2.5, volume: 1.0}
+  - {layer: 8, o2: 2.0, volume: 1.0}
+  - {layer: 9, o2: 1.5, volume: 1.0}
+  - {layer: 10, o2: 1.0, volume: 1.0}
