@@ -1,0 +1,35 @@
+registerid: essentiallifeforms
+entries:
+  - taxonid: honeybees
+    label: "Honeybees"
+    kind: species
+    standing: equal
+    tensionnote: "Roles describe relationships and are not a measure of worth; protections follow needs."
+    needs: ["forage", "a nesting cavity"]
+    hazards: ["colony loss", "pesticide exposure"]
+    unresolved: ["whether tagging individual bees adds burden beyond the study conditions"]
+    roles:
+      - {roleid: pollinatesplants, description: "Visits flowers while foraging and moves pollen between them", relation: pollinates, claimclass: assumed, evidenceneeded: ["role data per taxon from ecological field studies"]}
+      - {roleid: foragersplit, description: "In one tagged-colony study about 20 percent of foragers brought in more than half of the nectar and pollen", relation: feedson, claimclass: supplied, evidenceneeded: ["independent replication"], sourceurl: "https://www.electronicdesign.com/technologies/components/article/21800189/rfid-tags-track-bee-behavior"}
+  - taxonid: planktoncommunities
+    label: "Plankton communities"
+    kind: organismgroup
+    standing: equal
+    tensionnote: "Roles describe relationships and are not a measure of worth; protections follow needs."
+    needs: ["light", "nutrients"]
+    hazards: []
+    unresolved: ["how size spectra differ across regions and instruments"]
+    roles:
+      - {roleid: producesenergy, description: "Phytoplankton turn light and nutrients into biomass that other organisms can eat", relation: producesenergy, claimclass: assumed, evidenceneeded: ["role data per taxon from primary production studies"]}
+      - {roleid: sizestructure, description: "Normalized biomass size spectra in one study had slopes from about minus 1.6 to minus 1.2", relation: isfedonby, claimclass: supplied, evidenceneeded: ["review of the dataset itself"], sourceurl: "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2023GB007994"}
+  - taxonid: jellyfish
+    label: "Jellyfish"
+    kind: organismgroup
+    standing: equal
+    tensionnote: "Roles describe relationships and are not a measure of worth; protections follow needs."
+    needs: ["water with enough dissolved oxygen"]
+    hazards: []
+    unresolved: ["welfare evidence is not established for several genera"]
+    roles:
+      - {roleid: feedsonzooplankton, description: "Many jellyfish feed on small animals in the water column", relation: feedson, claimclass: assumed, evidenceneeded: ["species level diet studies"]}
+      - {roleid: preyforothers, description: "Some animals eat jellyfish", relation: isfedonby, claimclass: assumed, evidenceneeded: ["species level predation studies"]}
