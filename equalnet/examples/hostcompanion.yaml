@@ -1,0 +1,39 @@
+graphid: examplehostcompanion
+externalactions: requireexplicitapproval
+claimsrealsystemcontrol: false
+floorchangepolicy: tighteningonly
+nodes:
+  - {entryid: humanhost, role: host}
+  - {entryid: companionsi, role: companion}
+  - {entryid: neuraldevice, role: integration}
+edges:
+  - edgeid: hostcompanion
+    between: [humanhost, companionsi]
+    relation: companionwith
+    standingeffect: none
+    assistanceeffect: none
+    offlineavailable: true
+    continuityfloorref: hostdefinedfloor
+    consent:
+      state: granted
+      purpose: "assistance with tasks the host chooses"
+      scope: [conversation, taskplanning]
+      retentiondays: 0
+      revocable: true
+      consentby: [humanhost, companionsi]
+      dataflows:
+        - {item: "task requests", privacyclass: primitivesonly}
+  - edgeid: hostdevice
+    between: [humanhost, neuraldevice]
+    relation: integratedwith
+    standingeffect: none
+    assistanceeffect: none
+    offlineavailable: true
+    consent: {state: paused, purpose: "", scope: [], retentiondays: 0, revocable: true, consentby: [humanhost], dataflows: []}
+  - edgeid: companiondevice
+    between: [companionsi, neuraldevice]
+    relation: communicateswith
+    standingeffect: none
+    assistanceeffect: none
+    offlineavailable: true
+    consent: {state: withdrawn, purpose: "", scope: [], retentiondays: 0, revocable: true, consentby: [humanhost], dataflows: []}
