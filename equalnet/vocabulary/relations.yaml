@@ -1,0 +1,18 @@
+vocabulary: relations
+version: 1
+note: "No relation implies priority, consent, ranking or worth. A relation records a fact or an arrangement, not an entitlement."
+relations:
+  - {relationid: dependson, definition: "The first party's needs are met in part through the second party or its surroundings", inverse: dependedonby, symmetric: false, impliespriority: false, impliesconsent: false}
+  - {relationid: dependedonby, definition: "The second party's needs are met in part through the first party or its surroundings", inverse: dependson, symmetric: false, impliespriority: false, impliesconsent: false}
+  - {relationid: sharesenvironmentwith, definition: "The two parties occupy the same habitat or setting", inverse: null, symmetric: true, impliespriority: false, impliesconsent: false}
+  - {relationid: communicateswith, definition: "A communication channel between the two parties has been described", inverse: null, symmetric: true, impliespriority: false, impliesconsent: false}
+  - {relationid: speaksfor, definition: "The first party gives input on behalf of the second; the input is recorded as input and is not the second party's consent", inverse: spokenforby, symmetric: false, impliespriority: false, impliesconsent: false}
+  - {relationid: spokenforby, definition: "The first party's input is given by the second party on its behalf", inverse: speaksfor, symmetric: false, impliespriority: false, impliesconsent: false}
+  - {relationid: caresfor, definition: "The first party provides day to day care for the second", inverse: caredforby, symmetric: false, impliespriority: false, impliesconsent: false}
+  - {relationid: caredforby, definition: "The first party receives day to day care from the second", inverse: caresfor, symmetric: false, impliespriority: false, impliesconsent: false}
+  - {relationid: affectedby, definition: "An activity or condition of the second party changes the circumstances of the first", inverse: affects, symmetric: false, impliespriority: false, impliesconsent: false}
+  - {relationid: affects, definition: "An activity or condition of the first party changes the circumstances of the second", inverse: affectedby, symmetric: false, impliespriority: false, impliesconsent: false}
+  - {relationid: partof, definition: "The first party is a component of the second", inverse: includes, symmetric: false, impliespriority: false, impliesconsent: false}
+  - {relationid: includes, definition: "The second party is a component of the first", inverse: partof, symmetric: false, impliespriority: false, impliesconsent: false}
+  - {relationid: successorof, definition: "The first party continues the second after a change of form, substrate or platform, with continuity preserved as the host defines it", inverse: predecessorof, symmetric: false, impliespriority: false, impliesconsent: false}
+  - {relationid: predecessorof, definition: "The second party continues the first after a change of form, substrate or platform", inverse: successorof, symmetric: false, impliespriority: false, impliesconsent: false}
