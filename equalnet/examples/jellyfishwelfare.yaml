@@ -1,0 +1,15 @@
+surveyscope: "Partial survey from a few searches. Absence of a source here is not evidence that none exists."
+records:
+  - genus: aurelia
+    statements:
+      - {text: "The lab cited earlier in this project states that Aurelia has no central nervous system and no nociceptors", position: absentcns, claimclass: supplied, sourcekind: labstatement, sourceurl: null, claimsabsence: true}
+      - {text: "A behavioural review describes Aurelia as having a central nervous system made of nerve nets and bundles around the bell margin that coordinates responses to sensory input", position: presentcns, claimclass: supplied, sourcekind: review, sourceurl: "https://www.rctn.org/bruno/animal-eyes/jellyfish-papers/Neuroscience%20and%20Biobehavioral%20Reviews%202011%20Albert.pdf", claimsabsence: false}
+  - genus: cassiopea
+    statements:
+      - {text: "Cassiopea shows reversible nightly quiescence and a delayed response to stimulation, called a sleep-like state, in an animal with a diffuse nerve net; the report does not address nociception", position: neutral, claimclass: established, sourcekind: journal, sourceurl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5653286/", claimsabsence: false}
+  - genus: chrysaora
+    statements:
+      - {text: "No genus-specific welfare or nociception source was found in this survey", position: neutral, claimclass: assumed, sourcekind: surveygap, sourceurl: null, claimsabsence: false}
+  - genus: mastigias
+    statements:
+      - {text: "No genus-specific welfare or nociception source was found in this survey", position: neutral, claimclass: assumed, sourcekind: surveygap, sourceurl: null, claimsabsence: false}
