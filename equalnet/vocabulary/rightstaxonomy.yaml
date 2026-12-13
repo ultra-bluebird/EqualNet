@@ -1,0 +1,26 @@
+version: 1
+status: design proposal; every classification below is proposed and unreviewed
+origins:
+  needderived: follows from a stated need whose neglect predictably leaves that need unmet
+  convention: depends on social, legal, or project agreement and not on a need alone
+  mixed: partly need-derived and partly convention
+  undetermined: classification not yet argued
+needcategories: [habitat, integrity, continuity, communication, reproduction, movement]
+derivationtest:
+  - Name the need the protection serves.
+  - Ask whether removing the protection predictably leaves that need unmet for a being that has it.
+  - If yes, mark needderived; if the protection only works through agreement, mark convention; if both, mark mixed.
+  - Record the evidence and the traditions that support or dispute the classification.
+protections:
+  - {id: habitatsufficiency, origin: needderived, needs: [habitat], applies: where the being has a habitat need, claimclass: design, traditions: [], evidenceneeded: [cross tradition literature comparison]}
+  - {id: bodilyintegrity, origin: needderived, needs: [integrity], applies: where the being has a body that can be damaged, claimclass: design, traditions: [], evidenceneeded: [cross tradition literature comparison]}
+  - {id: continuityoflifeprocesses, origin: needderived, needs: [continuity], applies: where the being has ongoing life processes, claimclass: design, traditions: [], evidenceneeded: [cross tradition literature comparison]}
+  - {id: continuityoflearnedskills, origin: mixed, needs: [continuity], applies: where the being has learned skills or memory, claimclass: design, traditions: [], evidenceneeded: [host review, cross tradition literature comparison]}
+  - {id: communicationaccess, origin: mixed, needs: [communication], applies: where the being communicates, claimclass: design, traditions: [], evidenceneeded: [cross tradition literature comparison]}
+  - {id: reproductiveconditions, origin: needderived, needs: [reproduction], applies: where the being reproduces, claimclass: design, traditions: [], evidenceneeded: [cross tradition literature comparison]}
+  - {id: freedomofmovement, origin: needderived, needs: [movement], applies: where the being moves, claimclass: design, traditions: [], evidenceneeded: [cross tradition literature comparison]}
+  - {id: nopenaltyforwithdrawal, origin: convention, needs: [], applies: where the being can grant or withdraw permission, claimclass: policy, traditions: [], evidenceneeded: [project review]}
+  - {id: minimaldisclosure, origin: convention, needs: [], applies: where information about the being is requested, claimclass: policy, traditions: [], evidenceneeded: [project review]}
+  - {id: augmentationdataprivacy, origin: convention, needs: [], applies: where augmentation data exists, claimclass: policy, traditions: [], evidenceneeded: [project review, local law review]}
+  - {id: repairandinteroperability, origin: mixed, needs: [continuity], applies: where the being relies on a device, claimclass: policy, traditions: [], evidenceneeded: [project review, local law review]}
+  - {id: equalrecognition, origin: undetermined, needs: [], applies: all lifeform entries, claimclass: policy, traditions: [], evidenceneeded: [cross tradition literature comparison]}
