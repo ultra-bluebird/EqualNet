@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EqualNet capacity-neutral profile",
+  "description": "Design proposal for hypothetical, undiscovered, or extinct beings. States respect baselines through needs, context, and communication, and never asserts capacities.",
+  "type": "object",
+  "required": ["entryid", "existencestatus", "standing", "capacitystatement", "basis", "baselines", "unknowns"],
+  "additionalProperties": false,
+  "properties": {
+    "entryid": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,39}$"},
+    "existencestatus": {"enum": ["hypothetical", "undiscovered", "extinct"]},
+    "standing": {"const": "equal"},
+    "capacitystatement": {"const": "notassumed"},
+    "basis": {
+      "type": "object",
+      "required": ["needs", "context"],
+      "additionalProperties": false,
+      "properties": {
+        "needs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "context": {"type": "string", "minLength": 1},
+        "communication": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "baselines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["need", "protection", "condition"],
+        "additionalProperties": false,
+        "properties": {
+          "need": {"type": "string", "minLength": 1},
+          "protection": {"type": "string", "minLength": 1},
+          "condition": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "unknowns": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  }
+}
