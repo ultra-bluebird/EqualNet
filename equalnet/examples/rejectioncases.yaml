@@ -1,0 +1,13 @@
+cases:
+  - {caseid: rankfield, schema: party, base: moonjellyfish, set: {usefulness: 0.8}, remove: [], expect: usefulness}
+  - {caseid: capacityclaim, schema: party, base: moonjellyfish, set: {capacityassumption: full}, remove: [], expect: capacityassumption}
+  - {caseid: hypotheticalwithoutunknowns, schema: party, base: futurespecies, set: {unknowns: []}, remove: [], expect: unknowns}
+  - {caseid: grantedbydelegate, schema: party, base: humanhost, set: {consent.grantedby: delegate}, remove: [], expect: grantedby}
+  - {caseid: delegatedinputwithactions, schema: party, base: coralreef, set: {consent.actionsallowed: ["install sensors"]}, remove: [], expect: actionsallowed}
+  - {caseid: withdrawalpenalty, schema: party, base: humanhost, set: {consent.state: withdrawn, consent.actionsallowed: [], consent.effectonassistance: reduced}, remove: [], expect: effectonassistance}
+  - {caseid: unaskablewithactions, schema: party, base: moonjellyfish, set: {consent.actionsallowed: ["collect telemetry"]}, remove: [], expect: actionsallowed}
+  - {caseid: missingcountry, schema: lawsource, base: newzealand2017, set: {}, remove: [jurisdiction.country], expect: country}
+  - {caseid: secondarysourcelabelledlaw, schema: lawsource, base: spain2022, set: {claimclass: law}, remove: [], expect: kind}
+  - {caseid: missingstatusdate, schema: lawsource, base: ecuador2008, set: {}, remove: [status.asof], expect: asof}
+  - {caseid: practicewithoutsource, schema: lawsource, base: ecuador2008, set: {}, remove: [nature.enforcement.practicesource], expect: practicesource}
+  - {caseid: acceptedunresolved, schema: limitation, base: lawsecondarysources, set: {status: accepted, acceptedby: "a named reviewer", acceptancereview: "review reference"}, remove: [], expect: impact}
