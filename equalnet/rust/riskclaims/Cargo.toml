@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
-description = "Prototype pattern: no claim without a risk estimate"
+description = "Prototype pattern: no claim without a risk estimate, with an advisory-only entanglement detector"
 
 [dependencies]
+serde_json = { workspace = true }
+sha2 = { workspace = true }
