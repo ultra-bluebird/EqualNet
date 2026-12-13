@@ -1,0 +1,103 @@
+instruments:
+  - sourceid: ecuador2008
+    layer: law
+    kind: constitution
+    title: "Constitution of the Republic of Ecuador (2008), rights of nature"
+    jurisdiction: {country: EC, level: national}
+    citation: "Articles 10 and 71 to 74"
+    enacted: "2008-10"
+    domain: rightsofnature
+    source: {url: "https://hettingern.people.charleston.edu/Environmental_Ethics_SP_10/Equador%20Constitution%20Rights%20of%20Nature%202008.htm", kind: translation, accessed: "2026-12-13", othersources: ["https://centrosureditorial.com/index.php/revista/article/download/384/821?inline=1", "https://blogrevistaderechoestado.uexternado.edu.co/2023/08/16/the-rights-of-nature-a-preliminary-analysis-of-the-recent-case-law-of-the-ecuadorian-constitutional-court/"]}
+    status: {value: inforce, asof: "2023-08-16", note: "Stated in a 2023 secondary article; the primary text was not re-read for this record"}
+    claimclass: supplied
+    notlegaladvice: true
+    nature:
+      recognizedentity: "Nature or Pachamama"
+      rightsdescribed: ["to exist, persist, maintain itself and regenerate its vital cycles, structure, functions and evolutionary processes", "integral respect for its existence"]
+      standing: ["any person, people, community or nationality"]
+      representation: ["no separate guardian body was found in the sources read"]
+      enforcement:
+        mechanisms: ["a demand for observance of the rights before public bodies", "protective action and precautionary measures, described in a secondary article"]
+        practice: reportedapplied
+        practicesource: "https://blogrevistaderechoestado.uexternado.edu.co/2023/08/16/the-rights-of-nature-a-preliminary-analysis-of-the-recent-case-law-of-the-ecuadorian-constitutional-court/"
+  - sourceid: newzealand2017
+    layer: law
+    kind: statute
+    title: "Te Awa Tupua (Whanganui River Claims Settlement) Act 2017"
+    jurisdiction: {country: NZ, level: national}
+    citation: "2017 No 7"
+    enacted: "2017"
+    domain: rightsofnature
+    source: {url: "https://legislation.govt.nz/act/public/2017/7/en/latest/sections/DLM6831671/", kind: primarytext, accessed: "2026-12-13", othersources: ["https://www.legislation.govt.nz/act/public/2017/7/en/latest/sections/DLM6830851/DLM6831816/"]}
+    status: {value: inforce, asof: "2026-10-01", note: "The register shows the latest version as at 1 October 2026"}
+    claimclass: law
+    notlegaladvice: true
+    nature:
+      recognizedentity: "Te Awa Tupua, the Whanganui River as an indivisible and living whole including its tributaries and its physical and metaphysical elements"
+      rightsdescribed: ["Te Awa Tupua is declared to be a legal person", "the Act sets out the legal effect of that declaration"]
+      standing: ["not read in the sections retrieved"]
+      representation: ["Te Pou Tupua, established in subpart 3 of the Act"]
+      enforcement:
+        mechanisms: ["not read in the sections retrieved"]
+        practice: notassessed
+  - sourceid: spain2022
+    layer: law
+    kind: statute
+    title: "Ley 19/2022, de 30 de septiembre, on the legal personhood of the Mar Menor lagoon and its basin"
+    jurisdiction: {country: ES, level: national}
+    citation: "Ley 19/2022; articles 1, 2 and 6 as described in secondary sources"
+    enacted: "2022-09-30"
+    domain: rightsofnature
+    source: {url: "https://lifescapeproject.org/uploads/4_2025-02-03_Legal%20Personhood%20Mar%20Menor_Sara%20Gonzalez%20Merinero_Slides.pdf", kind: secondarysummary, accessed: "2026-12-13", othersources: ["https://www.hungarianconservative.com/articles/green/rights-of-nature-mar-menor-case/", "https://www.waternewseurope.com/legal-rights-for-mar-menor/"]}
+    status: {value: unverified, asof: "2025-11-20", note: "A slide deck titles itself as an overview of the first constitutional ruling on the rights of nature in Spain; the ruling itself and current status were not retrieved"}
+    claimclass: supplied
+    notlegaladvice: true
+    nature:
+      recognizedentity: "The Mar Menor lagoon and its basin"
+      rightsdescribed: ["legal personhood and recognition as a subject of rights (article 1)", "the right to exist as an ecosystem and to evolve naturally, with protection, preservation, maintenance and where relevant restoration (article 2)"]
+      standing: ["any natural or legal person, as an action open to the public (article 6)"]
+      representation: ["new governance bodies, described in secondary sources without detail"]
+      enforcement:
+        mechanisms: ["an action filed in the corresponding court or public administration"]
+        practice: notassessed
+  - sourceid: colombia2016
+    layer: law
+    kind: courtjudgment
+    title: "Constitutional Court of Colombia, Judgment T-622 of 2016 (Atrato River)"
+    jurisdiction: {country: CO, level: national}
+    citation: "T-622/16, 10 November 2016"
+    enacted: "2016-11-10"
+    domain: rightsofnature
+    source: {url: "http://files.harmonywithnatureun.org/uploads/upload838.pdf", kind: translation, accessed: "2026-12-13", othersources: ["https://ecojurisprudence.org/initiatives/principle-of-environmental-precaution-and-its-application-to-protect-peoples-right-to-health/", "https://www.earthlawcenter.org/blog-entries/2026/8/the-atrato-river-was-given-rights-what-happened-next"]}
+    status: {value: issued, asof: "2026-08-21", note: "The ruling was issued in 2016; implementation is described as uneven in a 2026 secondary source"}
+    claimclass: supplied
+    notlegaladvice: true
+    nature:
+      recognizedentity: "The Atrato River, its basin and its tributaries"
+      rightsdescribed: ["recognized as an entity subject to rights of protection, conservation, maintenance and restoration"]
+      standing: ["the State together with the ethnic communities of the basin act as guardians"]
+      representation: ["a Commission of Guardians with State and community members"]
+      enforcement:
+        mechanisms: ["guardianship and legal representation of the river's rights by the State and the communities", "a guardian commission to oversee implementation"]
+        practice: reporteduneven
+        practicesource: "https://ecojurisprudence.org/initiatives/principle-of-environmental-precaution-and-its-application-to-protect-peoples-right-to-health/"
+  - sourceid: bolivia2010
+    layer: law
+    kind: statute
+    title: "Ley Nº 071, Ley de Derechos de la Madre Tierra"
+    jurisdiction: {country: BO, level: national}
+    citation: "Ley 071 of 21 December 2010, published 22 December 2010"
+    enacted: "2010-12-21"
+    domain: rightsofnature
+    source: {url: "http://gacetaoficialdebolivia.gob.bo/index.php/normas/view/138877", kind: officialregister, accessed: "2026-12-13", othersources: ["https://www.fao.org/faolex/fr/documents/LEX-FAOC144985/ley-n-071-ley-de-derechos-de-la-madre-tierra-bol-2010", "https://bolivia.vlex.com/vid/ley-derechos-madre-tierra-474078454"]}
+    status: {value: unverified, asof: "2026-12-13", note: "An unofficial legal information site lists it as in force; official current status was not confirmed"}
+    claimclass: law
+    notlegaladvice: true
+    nature:
+      recognizedentity: "Mother Earth (Madre Tierra)"
+      rightsdescribed: ["the law's stated object is to recognize the rights of Mother Earth and the obligations and duties of the State and society to guarantee respect for them (article 1)"]
+      standing: ["not read in the text retrieved"]
+      representation: ["not read in the text retrieved"]
+      enforcement:
+        mechanisms: ["not read in the text retrieved"]
+        practice: unknown
