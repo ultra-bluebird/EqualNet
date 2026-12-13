@@ -1,0 +1,26 @@
+name: Advisory checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  advisory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - name: Fetch the repository read-only
+        env:
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q repo
+          cd repo
+          git fetch -q --depth 1 "https://github.com/${REPO}.git" "${REF}"
+          git checkout -q FETCH_HEAD
+      - name: Install pinned Python packages
+        run: python3 -m pip install --user "PyYAML==6.0.2" "jsonschema==4.23.0"
+      - name: Run advisory checks
+        working-directory: repo
+        run: python3 equalnet/tools/advisoryrun.py .
