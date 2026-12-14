@@ -1,7 +1,9 @@
 """Advisory checks: read-only, never fails the build and takes no external action.
 
 It runs a fixed list of local checks, audits the workflow files for unsafe patterns, and replays the
-teaching lessons. Results are printed as a Markdown table and, when a summary file is given or the
+teaching lessons. Before a lesson is replayed, the corpus checks must accept it: its structure, paths
+and command have to pass the allowlist in corpuscheck.py, and a refused lesson is reported but not run.
+Results are printed as a Markdown table and, when a summary file is given or the
 environment names one, appended there. A tool that is not installed is reported as skipped.
 
 Usage:
@@ -20,9 +22,16 @@ from typing import Optional
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    import corpuscheck
+except ImportError:
+    corpuscheck = None
+
 CHECKS = [
     ("definitions", ["python", "equalnet/tools/definitionscheck.py", "equalnet"]),
     ("dimension self-test", ["python", "equalnet/tools/dimensioncheck.py", "--selftest"]),
+    ("corpus self-test", ["python", "equalnet/tools/corpuscheck.py", "--selftest"]),
 ]
 TIMEOUT = 120
 PINNED = re.compile(r"@[0-9a-f]{40}$")
@@ -133,15 +142,14 @@ def runcommand(root: Path, argv: list) -> tuple:
 
 
 def lessonrows(root: Path) -> list:
-    path = root / "equalnet" / "examples" / "teachingcorpus.yaml"
-    try:
-        lessons = yaml.safe_load(path.read_text(encoding="utf-8"))["lessons"]
-    except (OSError, yaml.YAMLError, KeyError, TypeError) as err:
-        return [("lessons", "error", f"cannot read the teaching corpus: {err}")]
-    rows = []
-    for lesson in lessons:
-        name = "lesson: " + str(lesson.get("lessonid"))
-        missing = [f for f in lesson.get("files", []) if not (root / f).exists()]
+    if corpuscheck is None:
+        return [("corpus checks", "error", "corpuscheck.py could not be imported, so no lesson was run")]
+    entries, rows = corpuscheck.inspect(root)
+    for lesson, name, problems in entries:
+        if problems:
+            rows.append((name, "refused", "refused by the corpus checks: " + "; ".join(problems)))
+            continue
+        missing = [f for f in lesson["files"] if not (root / f).exists()]
         if missing:
             rows.append((name, "fail", f"missing files {missing}"))
             continue
