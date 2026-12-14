@@ -79,3 +79,21 @@ lessons:
     claimlabel: designproposal
     plainsummary: "Bad numbers are refused before any metric is computed, and the report never combines K, E and R into one score."
     limits: "The caps and weights are placeholders from supplied code and are not calibrated."
+  - lessonid: cosmicrecords
+    title: "Read the extraterrestrial category records"
+    goal: "Read one template record for each possible category and check that every record holds, permits no action and assumes no capacity"
+    files: ["equalnet/examples/cosmicbeings.yaml", "equalnet/schema/cosmicbeing.json", "equalnet/tools/cosmiccheck.py", "equalnet/docs/extraterrestrialcategories.md"]
+    command: ["python", "equalnet/tools/cosmiccheck.py", "equalnet"]
+    expectedstatus: pass
+    claimlabel: designproposal
+    plainsummary: "Each possible category gets the same hold: no claim that it exists, no assumed senses or language, no action, and silence is never consent."
+    limits: "The categories are project labels for advance fairness. They say nothing about whether any such being exists."
+  - lessonid: cosmicrefusals
+    title: "Why a cosmic record is refused"
+    goal: "Run the seeded cases that refuse an existing being, granted consent, an approved response, an ownership claim, ranking language and a signal not marked unverified"
+    files: ["equalnet/tools/cosmiccheck.py", "equalnet/schema/cosmicbeing.json"]
+    command: ["python", "equalnet/tools/cosmiccheck.py", "equalnet", "--selftest"]
+    expectedstatus: pass
+    claimlabel: designproposal
+    plainsummary: "Each refusal shows one way a record could stop holding, and the checker names the rule it broke."
+    limits: "A passing self-test shows the rules work as written. It does not show the rules are complete."
