@@ -140,12 +140,18 @@ def goodrecord() -> dict:
 
 
 def change(*path_and_value) -> dict:
-    record = copy.deepcopy(goodrecord())
+    record = goodrecord()
     *path, value = path_and_value
     node = record
     for part in path[:-1]:
         node = node[part]
     node[path[-1]] = value
+    return record
+
+
+def withfields(**fields) -> dict:
+    record = goodrecord()
+    record.update(fields)
     return record
 
 
@@ -164,7 +170,7 @@ SEEDED = [
     ("an unknown category", change("categoryid", "mystery"), "categoryid"),
     ("an extra field", change("score", 1), "score"),
     ("a label stronger than the tier", change("basistiers", ["C"]), "claimlabel"),
-    ("evidence without a tier A premise", change("claimlabel", "designproposal", "x") if False else None, "evidence"),
+    ("evidence without a tier A premise", withfields(basistiers=["B"], claimlabel="assumption"), "evidence"),
     ("a signal not marked unverified", change("contact", {"mode": "indirectsignal"}), "claimstatus"),
     ("a sample without review", change("contact", {"mode": "biologicalsample"}), "planetaryprotection"),
     ("ranking language", change("title", "A ranking of beings"), "ranking or worth language"),
@@ -176,11 +182,7 @@ def selftest(validator: Draft202012Validator) -> int:
     clean = recordproblems(validator, goodrecord())
     failed += bool(clean)
     print(("pass " if not clean else "FAIL ") + f"a safe record has no problems {clean}")
-    evidence = copy.deepcopy(goodrecord())
-    evidence.update({"basistiers": ["B"], "claimlabel": "assumption"})
-    cases = [case for case in SEEDED if case[1] is not None]
-    cases.append(("evidence without a tier A premise", evidence, "evidence"))
-    for label, record, expected in cases:
+    for label, record, expected in SEEDED:
         got = recordproblems(validator, record)
         ok = any(expected in problem for problem in got)
         failed += not ok
