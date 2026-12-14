@@ -61,3 +61,21 @@ lessons:
     claimlabel: designproposal
     plainsummary: "A wrong unit on one term makes the sum meaningless, and the checker says so."
     limits: "This teaches unit reading only and says nothing about any real deposition."
+  - lessonid: titanrules
+    title: "Read the advisory metric rules"
+    goal: "Read the rules that deny rewards and rankings, hold on missing evidence, and flag a rising residual, then run their tests if Lua is installed"
+    files: ["equalnet/policy/titanrules.lua", "equalnet/lua/titanrun.lua", "equalnet/tests/titanrulestests.lua"]
+    command: ["lua", "equalnet/tests/titanrulestests.lua"]
+    expectedstatus: pass
+    claimlabel: designproposal
+    plainsummary: "A metrics report may be shown, but it never rewards, ranks or accepts anything, and missing evidence stays unresolved."
+    limits: "The rules describe research and code artifacts only. They say nothing about any being and permit no action."
+  - lessonid: titanselftest
+    title: "Range checks for advisory metrics"
+    goal: "Run the self-test that refuses out-of-range, non-finite and mismatched inputs and shows missing evidence as unresolved"
+    files: ["equalnet/tools/titanadvisory.py", "equalnet/policy/titanrules.lua"]
+    command: ["python", "equalnet/tools/titanadvisory.py", "--selftest"]
+    expectedstatus: pass
+    claimlabel: designproposal
+    plainsummary: "Bad numbers are refused before any metric is computed, and the report never combines K, E and R into one score."
+    limits: "The caps and weights are placeholders from supplied code and are not calibrated."
