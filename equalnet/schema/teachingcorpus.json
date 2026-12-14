@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Teaching corpus",
+  "description": "Typed shape of the advisory teaching lessons. Commands are further limited by an allowlist in corpuscheck.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lessons"],
+  "properties": {
+    "lessons": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/lesson" }
+    }
+  },
+  "$defs": {
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lessonid", "title", "goal", "files", "command", "expectedstatus"],
+      "properties": {
+        "lessonid": { "type": "string", "pattern": "^[a-z]{3,40}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "goal": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "files": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]{1,120}$"
+          }
+        },
+        "command": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_./=:,*()+^ -]{1,120}$"
+          }
+        },
+        "expectedstatus": { "enum": ["pass", "fail"] },
+        "claimlabel": {
+          "enum": ["evidence", "assumption", "selfdescription", "designproposal", "projectpolicy", "law"]
+        },
+        "limits": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "plainsummary": { "type": "string", "minLength": 1, "maxLength": 300 }
+      }
+    }
+  }
+}
