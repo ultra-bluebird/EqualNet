@@ -1,0 +1,133 @@
+defaults: &defaults
+  accountability: "the host"
+  review: {host_reviewed: false, reviewer: null, date: null}
+  access_equivalence: "ordinary assistance and standing continue unchanged if this flow is refused, paused or withdrawn"
+  withdrawal_effect: none
+  action_approval: required
+  evidencelabel: design proposal
+flows:
+  - <<: *defaults
+    flowid: pufresponse
+    data: "raw physical-unclonable-function response bits"
+    privacyclass: host-local
+    purpose: "re-derive the key and measure the bit-error rate on the host"
+    scope: ["the host's own device and session"]
+    retention: {kind: session}
+    leaves_host: false
+    destinations: []
+    leakage: {kind: none}
+  - <<: *defaults
+    flowid: pufhelperdata
+    data: "code-offset helper data for the BCH(127,64,10) code"
+    privacyclass: host-local
+    purpose: "reproduce the key from a later noisy reading"
+    scope: ["the host's own device"]
+    retention: {kind: until-withdrawn}
+    leaves_host: false
+    destinations: []
+    leakage: {kind: helperbits, exposed_bits: 63, exposed_bits_cap: null, note: "n minus k bits are exposed if the data leaves the host; the cap is the host's choice"}
+  - <<: *defaults
+    flowid: pufderivedseed
+    data: "seed derived from the extracted key"
+    privacyclass: host-local
+    purpose: "seed a downstream function on the host"
+    scope: ["the host's own device and session"]
+    retention: {kind: session}
+    leaves_host: false
+    destinations: []
+    leakage: {kind: none}
+  - <<: *defaults
+    flowid: pufquality
+    data: "estimated bit-error rate, block correlation and block count"
+    privacyclass: primitives-only
+    purpose: "choose the correction strength t"
+    scope: ["three numbers per measurement run"]
+    outputs: ["estimated bit-error rate", "estimated block correlation", "block count"]
+    retention: {kind: none}
+    leaves_host: false
+    destinations: []
+    leakage: {kind: none}
+  - <<: *defaults
+    flowid: bciraw
+    data: "raw EEG samples"
+    privacyclass: host-local
+    purpose: "compute covariances and run the geometry checks on the host"
+    scope: ["the host's own device and session"]
+    retention: {kind: session}
+    leaves_host: false
+    destinations: []
+    leakage: {kind: none}
+  - <<: *defaults
+    flowid: bcielectrodes
+    data: "electrode positions and the declared frame"
+    privacyclass: host-local
+    purpose: "check handedness, units and reflection"
+    scope: ["the host's own device"]
+    retention: {kind: until-withdrawn}
+    leaves_host: false
+    destinations: []
+    leakage: {kind: none}
+  - <<: *defaults
+    flowid: bciframeflags
+    data: "handedness, reflection and unit-mismatch flags"
+    privacyclass: primitives-only
+    purpose: "tell the host that a frame set is inconsistent"
+    scope: ["three flags per comparison"]
+    outputs: ["handedness mismatch flag", "reflection flag", "unit mismatch flag"]
+    retention: {kind: none}
+    leaves_host: false
+    destinations: []
+    leakage: {kind: none}
+  - <<: *defaults
+    flowid: bciregistrationcurve
+    data: "registration error against covariance distance"
+    privacyclass: primitives-only
+    purpose: "show how much a registration error matters"
+    scope: ["one number per registration error"]
+    outputs: ["root mean square distance per registration error"]
+    retention: {kind: none}
+    leaves_host: false
+    destinations: []
+    leakage: {kind: none}
+  - <<: *defaults
+    flowid: georaw
+    data: "raw location fixes"
+    privacyclass: host-local
+    purpose: "produce noisy reports on the host"
+    scope: ["the host's own device and session"]
+    retention: {kind: session}
+    leaves_host: false
+    destinations: []
+    leakage: {kind: none}
+  - <<: *defaults
+    flowid: geobudgetledger
+    data: "running total of the privacy parameter spent on reports"
+    privacyclass: host-local
+    purpose: "stop reporting before the total passes the host's cap"
+    scope: ["the host's own device"]
+    retention: {kind: until-withdrawn}
+    leaves_host: false
+    destinations: []
+    leakage: {kind: privacybudget, eps_each: null, reports_per_window: null, eps_total_cap: null, reference: "synthetic test at 0.008 per metre: one report re-identified 73.4%, fifty reports 99.7%, chance 0.7%"}
+  - <<: *defaults
+    flowid: geonoisyreport
+    data: "location reports with planar-Laplace noise"
+    privacyclass: bounded-telemetry
+    purpose: "share an approximate location with a recipient the host names"
+    scope: ["one report at a time within the host's budget"]
+    retention: {kind: days, days: null}
+    leaves_host: true
+    destinations: ["unnamed, host to specify"]
+    permission: {granted: false, scope_bound: true, expires: null}
+    leakage: {kind: privacybudget, eps_each: null, reports_per_window: null, eps_total_cap: null, reference: "synthetic test at 0.008 per metre: one report re-identified 73.4%, fifty reports 99.7%, chance 0.7%"}
+  - <<: *defaults
+    flowid: geoaggregate
+    data: "aggregate location statistics"
+    privacyclass: host-released
+    purpose: "publish only what the host specifically authorizes"
+    scope: ["items the host lists"]
+    authorized_items: []
+    retention: {kind: none}
+    leaves_host: false
+    destinations: []
+    leakage: {kind: none}
