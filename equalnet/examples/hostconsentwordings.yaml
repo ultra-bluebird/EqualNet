@@ -1,0 +1,49 @@
+wordings:
+  - wordingid: lapsetrigger
+    question: "What ends a granted consent so that it becomes lapsed: a host action only, a host-chosen lifetime that runs out, or both?"
+    proposal: "Only a host-originated lapse event changes consent to lapsed. A lifetime length, its unit and its range stay unset until the host chooses them."
+    status: open
+    claimlabel: designproposal
+    effectifunchosen: "No timer exists. Consent stays granted until the host lapses it."
+  - wordingid: pausemeaning
+    question: "What does pause mean when consent has no withdrawal path?"
+    proposal: "Pause is an operational mode set by the host. It never changes consent or protections, and it never ends an agreement."
+    status: open
+    claimlabel: designproposal
+    effectifunchosen: "Pause is treated as operational only."
+  - wordingid: lapsedprotections
+    question: "What happens to protections after consent lapses?"
+    proposal: "Every protection persists after a lapse. Protections only tighten."
+    status: open
+    claimlabel: designproposal
+    effectifunchosen: "Protections persist."
+  - wordingid: irrevocabletext
+    question: "How is irrevocable stated beside the rule that withdrawal never reduces standing?"
+    proposal: "Consent is host-set and monotone, and protections are a separate tightening-only set. No consent transition can lower a protection or reduce standing or ordinary assistance."
+    status: open
+    claimlabel: designproposal
+    effectifunchosen: "Both statements are kept side by side without a combined sentence."
+  - wordingid: controlsbeforegrant
+    question: "Are stop, isolation and recovery available when consent is none or lapsed?"
+    proposal: "Yes. The host can stop, isolate and recover in every consent state."
+    status: open
+    claimlabel: designproposal
+    effectifunchosen: "They are available in every state."
+  - wordingid: tickettext
+    question: "How are tickets and the epoch counter described for a host reading the rules?"
+    proposal: "A host event is accepted only when its ticket equals the current epoch. A replayed or future ticket is denied with no change, and each accepted event advances the epoch by one."
+    status: open
+    claimlabel: designproposal
+    effectifunchosen: "The model's stated rule applies."
+  - wordingid: tightenset
+    question: "Which extra protections may the host add, and are any removable by anyone?"
+    proposal: "The host may add protections from a named list. Nothing removes a protection."
+    status: open
+    claimlabel: designproposal
+    effectifunchosen: "Only the two example extras exist."
+  - wordingid: nonhoststop
+    question: "May anyone besides the host stop or isolate in an emergency?"
+    proposal: "Left open. The model treats stop, isolation and recovery as host-only. Whether other roles hold them is a host decision."
+    status: open
+    claimlabel: designproposal
+    effectifunchosen: "Host-only, held for review."
