@@ -1,11 +1,15 @@
-"""Teaching-corpus checks: structure, duplicate ids, safe paths and a command allowlist.
+"""Teaching-corpus checks: structure, duplicate ids, safe paths, exit codes and a command allowlist.
 
 Read-only. It reads the corpus and the schema, runs nothing, and takes no external action.
 A lesson that fails any check is reported as refused and is not run by the advisory runner.
 The allowlist permits only two kinds of command:
   python equalnet/tools/<name>.py [arguments]   (never advisoryrun.py itself)
   lua equalnet/tests/<name>.lua                 (no arguments)
-Arguments may use only letters, digits and the characters _ . / = : , * ( ) + ^ space and -.
+Arguments may use only letters, digits and the characters _ . / = : , * ( ) + ^ space and -, and may
+not start with a slash or contain a parent-directory segment.
+Each lesson states expectedstatus (pass or fail). It may also state expectedexit (0, 1 or 2), the exact
+exit code required. Without it, pass means exit 0 and fail means exit 1, so exit 2 (malformed input)
+never counts as an expected failure. A stated expectedexit must agree with expectedstatus.
 The schema check needs the jsonschema package and is reported as skipped when it is absent;
 every other check uses only the standard library and PyYAML.
 
@@ -39,9 +43,10 @@ TOOL = re.compile(r"^equalnet/tools/[a-z]+\.py$")
 TEST = re.compile(r"^equalnet/tests/[a-z]+\.lua$")
 BLOCKED = {"equalnet/tools/advisoryrun.py"}
 STATUSES = ("pass", "fail")
+EXITS = (0, 1, 2)
 LABELS = ("evidence", "assumption", "selfdescription", "designproposal", "projectpolicy", "law")
 REQUIRED = ("lessonid", "title", "goal", "files", "command", "expectedstatus")
-OPTIONAL = ("claimlabel", "limits", "plainsummary")
+OPTIONAL = ("expectedexit", "claimlabel", "limits", "plainsummary")
 
 
 def safepath(root: Path, rel) -> bool:
@@ -76,6 +81,8 @@ def commandproblems(root: Path, command) -> list:
     for argument in args[1:]:
         if not ARG.match(argument):
             problems.append(f"argument {argument!r} has characters outside the allowed set")
+        elif argument.startswith("/") or ".." in argument.split("/"):
+            problems.append(f"argument {argument!r} points outside the repository")
     if program == "lua" and len(args) != 1:
         problems.append("lua tests take no arguments")
     return problems
@@ -85,6 +92,18 @@ def textproblem(lesson: dict, key: str, low: int, high: int):
     value = lesson.get(key)
     if not isinstance(value, str) or not low <= len(value.strip()) <= high:
         return f"{key} must be text of {low} to {high} characters"
+    return None
+
+
+def exitproblem(lesson: dict):
+    code = lesson["expectedexit"]
+    if isinstance(code, bool) or not isinstance(code, int) or code not in EXITS:
+        return "expectedexit must be 0, 1 or 2"
+    status = lesson.get("expectedstatus")
+    if status == "pass" and code != 0:
+        return "expectedexit must be 0 when expectedstatus is pass"
+    if status == "fail" and code == 0:
+        return "expectedexit must be 1 or 2 when expectedstatus is fail"
     return None
 
 
@@ -130,6 +149,8 @@ def inspectlessons(root: Path, lessons: list) -> list:
             problems += commandproblems(root, lesson["command"])
         if "expectedstatus" in lesson and lesson["expectedstatus"] not in STATUSES:
             problems.append("expectedstatus must be pass or fail")
+        if "expectedexit" in lesson:
+            problems.append(exitproblem(lesson))
         if "claimlabel" in lesson and lesson["claimlabel"] not in LABELS:
             problems.append("claimlabel is not one of the project labels")
         out.append((lesson, name, [p for p in problems if p]))
@@ -188,11 +209,16 @@ CASES = [
     ("script outside tools", {"command": ["python", "equalnet/examples/parties.yaml"]}, "script"),
     ("traversal in script", {"command": ["python", "equalnet/tools/../../x.py"]}, "script"),
     ("odd argument characters", {"command": ["python", "equalnet/tools/dimensioncheck.py", "$(id)"]}, "outside the allowed set"),
+    ("absolute path argument", {"command": ["python", "equalnet/tools/dimensioncheck.py", "--benchmark", "--corpus", "/etc/passwd"]}, "outside the repository"),
+    ("parent path argument", {"command": ["python", "equalnet/tools/dimensioncheck.py", "--benchmark", "--corpus", "../x.yaml"]}, "outside the repository"),
     ("lua with arguments", {"command": ["lua", "equalnet/tests/policysandboxtests.lua", "x"]}, "no arguments"),
     ("traversal in file path", {"files": ["../secret"]}, "file path"),
     ("absolute file path", {"files": ["/etc/passwd"]}, "file path"),
     ("unknown field", {"score": 1}, "unknown field"),
     ("bad status", {"expectedstatus": "maybe"}, "expectedstatus"),
+    ("exit code out of range", {"expectedexit": 3}, "expectedexit"),
+    ("exit code contradicts pass", {"expectedexit": 1}, "expectedexit"),
+    ("exit code contradicts fail", {"expectedstatus": "fail", "expectedexit": 0}, "expectedexit"),
     ("bad id", {"lessonid": "Bad_Id"}, "lessonid"),
     ("bad label", {"claimlabel": "worth"}, "claimlabel"),
 ]
@@ -204,6 +230,9 @@ def selftest() -> int:
     clean = inspectlessons(root, [goodlesson()])[0][2]
     failed += bool(clean)
     print(("pass " if not clean else "FAIL ") + f"a safe lesson has no problems {clean}")
+    stated = inspectlessons(root, [{**goodlesson(), "expectedstatus": "fail", "expectedexit": 2}])[0][2]
+    failed += bool(stated)
+    print(("pass " if not stated else "FAIL ") + f"a fail lesson may state exit 2 {stated}")
     for label, change, expected in CASES:
         lesson = {**goodlesson(), **change}
         got = inspectlessons(root, [lesson])[0][2]
