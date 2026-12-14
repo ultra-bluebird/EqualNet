@@ -1,0 +1,89 @@
+formulas:
+  - formulaid: rechargecapacity
+    expr: "min(min(rinf, rvad, raq, rmound), min(rqual, rlegal, reco))"
+    vars: {rinf: "m^3/day", rvad: "m^3/day", raq: "m^3/day", rmound: "m^3/day", rqual: "m^3/day", rlegal: "m^3/day", reco: "m^3/day"}
+    result: "m^3/day"
+    provenance: supplied
+    source: "pasted AS-AWDG research text, section on managed aquifer recharge, usable rate"
+    original: "R_usable(t) = min of infiltration, vadose, aquifer, mounding, quality, legal and ecological rates"
+    note: "The min calls are nested because the corpus checker allows at most four arguments per call. The unit m^3/day is an assumption; the text names the rates without a unit"
+  - formulaid: cubiclaw
+    expr: "b**3/(12*mu)*dpdx"
+    vars: {b: "m", mu: "Pa*s", dpdx: "Pa/m"}
+    result: "m^2/s"
+    provenance: supplied
+    source: "pasted AS-AWDG research text, section on fracture permeability"
+    original: "q_f = -(b^3 / (12 mu)) dp/dx, discharge per unit fracture width"
+    note: "The minus sign only sets the flow direction and is left out. The text calls this an idealized upper-bound approximation, not a field model"
+  - formulaid: stokessettling
+    expr: "rhop*g*dp**2*cc/(18*mua)"
+    vars: {rhop: "kg/m^3", g: "m/s^2", dp: "m", cc: "1", mua: "Pa*s"}
+    result: "m/s"
+    provenance: supplied
+    source: "pasted AS-AWDG research text, section on deposition flux"
+    original: "v_g = rho_p g d_p^2 C_c / (18 mu_a) for spherical particles in the Stokes regime"
+    note: "The Cunningham slip correction is dimensionless"
+  - formulaid: depositionvelocity
+    expr: "vg + 1/(ra + rb + rs)"
+    vars: {vg: "m/s", ra: "s/m", rb: "s/m", rs: "s/m"}
+    result: "m/s"
+    provenance: supplied
+    source: "pasted AS-AWDG research text, section on deposition flux"
+    original: "v_d = v_g + 1 / (R_a + R_b + R_s)"
+    note: "The resistances must be in seconds per metre for the sum to be a speed. The text names no units for them"
+  - formulaid: depositionflux
+    expr: "vd*conc"
+    vars: {vd: "m/s", conc: "kg/m^3"}
+    result: "kg/m^2/s"
+    provenance: supplied
+    source: "pasted AS-AWDG research text, section on deposition flux"
+    original: "F_dep = v_d C(x, y, z_ref)"
+    note: "The concentration unit kg/m^3 is assumed. The cumulative loading integral over time is not in the corpus"
+  - formulaid: gaussianplume
+    expr: "q/(2*pi*u*sy*sz)*exp(-ycross**2/(2*sy**2))*(exp(-(z - hrel)**2/(2*sz**2)) + exp(-(z + hrel)**2/(2*sz**2)))"
+    vars: {q: "kg/s", pi: "1", u: "m/s", sy: "m", sz: "m", ycross: "m", z: "m", hrel: "m"}
+    result: "kg/m^3"
+    provenance: supplied
+    source: "pasted AS-AWDG research text, section on the Gaussian concentration model"
+    original: "C(x,y,z) = Q / (2 pi u sigma_y sigma_z) exp(-y^2 / 2 sigma_y^2) [exp(-(z-H)^2 / 2 sigma_z^2) + exp(-(z+H)^2 / 2 sigma_z^2)]"
+    note: "A screening-model unit check only. The text says it is not an authorization basis. The constant pi is declared as a dimensionless variable so the checker sees it, and the crosswind coordinate is renamed ycross"
+  - formulaid: timingmargin
+    expr: "tmax - (tdetect + tdecide + topen + tdischarge + tverify)"
+    vars: {tmax: "s", tdetect: "s", tdecide: "s", topen: "s", tdischarge: "s", tverify: "s"}
+    result: "s"
+    provenance: supplied
+    source: "pasted AS-AWDG research text, section on the timing budget"
+    original: "stage budgets of 50, 25, 75, 250 and 100 ms against a 500 ms total"
+    note: "The checker has no millisecond unit, so seconds are used. The stated stage budgets add to exactly 500 ms, so the margin is zero. Whether a margin is needed is a question for a qualified electrical-safety review, not this file"
+  - formulaid: hexdistance
+    expr: "(abs(q1 - q2) + abs(r1 - r2) + abs((q1 + r1) - (q2 + r2)))/2"
+    vars: {q1: "1", q2: "1", r1: "1", r2: "1"}
+    result: "1"
+    provenance: supplied
+    source: "pasted AS-AWDG research text, section on H3 adjacency and local axial anchors"
+    original: "d_H = (|q1 - q2| + |r1 - r2| + |(q1 + r1) - (q2 + r2)|) / 2"
+    note: "Axial coordinates are dimensionless grid indices. This is the local axial grid only, not the H3 neighbor relation"
+  - formulaid: netwaterservice
+    expr: "di + dtheta + dg - det - dl"
+    vars: {di: "mm", dtheta: "mm", dg: "mm", det: "mm", dl: "mm"}
+    result: "mm"
+    provenance: supplied
+    source: "pasted AS-AWDG research text, section on mycorrhizal networks and watershed security"
+    original: "S_water = change in infiltration + soil-water storage + deep percolation - evapotranspiration - losses"
+    note: "The text gives no unit. Depth in millimetres per restoration unit is assumed. A claim also needs uncertainty bounds and a reference condition"
+  - formulaid: wastehazardthreshold
+    expr: "hazard >= thr"
+    vars: {hazard: "1", thr: "1"}
+    result: "1"
+    provenance: supplied
+    source: "pasted Hercules municipal waste policy summary"
+    original: "Hazardous: hazard score >= 0.70 routes to a hazardous facility; Biomedical: >= 0.80"
+    note: "The hazard score is a dimensionless value between 0 and 1. The thresholds are declared as a variable. This checks units only, not the policy"
+  - formulaid: wastemassthreshold
+    expr: "mass >= thr"
+    vars: {mass: "kg", thr: "kg"}
+    result: "1"
+    provenance: supplied
+    source: "pasted Hercules municipal waste policy summary"
+    original: "Biodegradable: mass >= 0.10 kg routes to compost"
+    note: "The threshold is declared as a variable with its stated unit"
