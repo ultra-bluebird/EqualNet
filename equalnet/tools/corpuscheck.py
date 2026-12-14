@@ -7,6 +7,7 @@ The allowlist permits only two kinds of command:
   lua equalnet/tests/<name>.lua                 (no arguments)
 Arguments may use only letters, digits and the characters _ . / = : , * ( ) + ^ space and -, and may
 not start with a slash or contain a parent-directory segment.
+Lesson files must be relative paths inside the equalnet folder.
 Each lesson states expectedstatus (pass or fail). It may also state expectedexit (0, 1 or 2), the exact
 exit code required. Without it, pass means exit 0 and fail means exit 1, so exit 2 (malformed input)
 never counts as an expected failure. A stated expectedexit must agree with expectedstatus.
@@ -34,6 +35,7 @@ except ImportError:
 
 CORPUS = Path("equalnet/examples/teachingcorpus.yaml")
 SCHEMA = Path("equalnet/schema/teachingcorpus.json")
+HOME = "equalnet/"
 MAXLESSONS = 50
 MAXBYTES = 200_000
 ID = re.compile(r"^[a-z]{3,40}$")
@@ -143,8 +145,8 @@ def inspectlessons(root: Path, lessons: list) -> list:
                 problems.append("files must be a list of at most 10 paths")
             else:
                 for rel in files:
-                    if not safepath(root, rel):
-                        problems.append(f"file path {rel!r} is not a safe relative path")
+                    if not safepath(root, rel) or not rel.startswith(HOME):
+                        problems.append(f"file path {rel!r} is not a safe relative path inside {HOME}")
         if "command" in lesson:
             problems += commandproblems(root, lesson["command"])
         if "expectedstatus" in lesson and lesson["expectedstatus"] not in STATUSES:
@@ -202,6 +204,7 @@ def goodlesson() -> dict:
     }
 
 
+BENCH = ["python", "equalnet/tools/dimensioncheck.py", "--benchmark", "--corpus"]
 CASES = [
     ("program not allowed", {"command": ["bash", "equalnet/tools/definitionscheck.py"]}, "not allowed"),
     ("inline python", {"command": ["python", "-c", "print(1)"]}, "script"),
@@ -209,18 +212,19 @@ CASES = [
     ("script outside tools", {"command": ["python", "equalnet/examples/parties.yaml"]}, "script"),
     ("traversal in script", {"command": ["python", "equalnet/tools/../../x.py"]}, "script"),
     ("odd argument characters", {"command": ["python", "equalnet/tools/dimensioncheck.py", "$(id)"]}, "outside the allowed set"),
-    ("absolute path argument", {"command": ["python", "equalnet/tools/dimensioncheck.py", "--benchmark", "--corpus", "/etc/passwd"]}, "outside the repository"),
-    ("parent path argument", {"command": ["python", "equalnet/tools/dimensioncheck.py", "--benchmark", "--corpus", "../x.yaml"]}, "outside the repository"),
+    ("absolute path argument", {"command": BENCH + ["/etc/passwd"]}, "outside the repository"),
+    ("parent path argument", {"command": BENCH + ["../x.yaml"]}, "outside the repository"),
     ("lua with arguments", {"command": ["lua", "equalnet/tests/policysandboxtests.lua", "x"]}, "no arguments"),
     ("traversal in file path", {"files": ["../secret"]}, "file path"),
     ("absolute file path", {"files": ["/etc/passwd"]}, "file path"),
+    ("file outside the equalnet folder", {"files": ["README.md"]}, "file path"),
     ("unknown field", {"score": 1}, "unknown field"),
     ("bad status", {"expectedstatus": "maybe"}, "expectedstatus"),
+    ("bad id", {"lessonid": "Bad_Id"}, "lessonid"),
+    ("bad label", {"claimlabel": "worth"}, "claimlabel"),
     ("exit code out of range", {"expectedexit": 3}, "expectedexit"),
     ("exit code contradicts pass", {"expectedexit": 1}, "expectedexit"),
     ("exit code contradicts fail", {"expectedstatus": "fail", "expectedexit": 0}, "expectedexit"),
-    ("bad id", {"lessonid": "Bad_Id"}, "lessonid"),
-    ("bad label", {"claimlabel": "worth"}, "claimlabel"),
 ]
 
 
