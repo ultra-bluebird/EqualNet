@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Extraterrestrial category record",
+  "description": "A hold-not-decide template for a possible extraterrestrial category. It claims no existence, assumes no capacity, and permits no action.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["recordid", "categoryid", "title", "existencestatus", "basistiers", "claimlabel", "premise", "contextneeds", "unknowns", "consent", "contact", "handling"],
+  "properties": {
+    "recordid": { "type": "string", "pattern": "^[a-z]{3,40}$" },
+    "categoryid": {
+      "enum": ["pelagobionta", "teuthoidanalogues", "apolarobionta", "endolithicmicrobiota", "aerobionta", "phytoidsessile", "koinobiotic", "poikilothermoid", "technobiotic", "postbiologicalintelligences", "cybiotic", "synbioorganoid", "cryptobioticrelict", "ignotum"]
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "existencestatus": { "enum": ["hypothetical", "undiscovered", "unverifiedsignal", "extinct", "future", "fictional"] },
+    "basistiers": {
+      "type": "array",
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": { "enum": ["A", "B", "C", "D"] }
+    },
+    "claimlabel": { "enum": ["evidence", "assumption", "designproposal"] },
+    "premise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["biochemicalbasis", "habitat", "bodyorganisation", "origin", "embodiment", "timescale"],
+      "properties": {
+        "biochemicalbasis": { "enum": ["water", "otherliquidsolvent", "nonchemical", "unknown"] },
+        "habitat": { "enum": ["subsurfaceocean", "surface", "atmosphere", "rockinterior", "interstellar", "unknown"] },
+        "bodyorganisation": { "enum": ["single", "colonial", "distributed", "modular", "unknown"] },
+        "origin": { "enum": ["natural", "engineered", "hybrid", "unknown"] },
+        "embodiment": { "enum": ["biological", "hybrid", "postbiological", "unknown"] },
+        "timescale": { "enum": ["slower", "comparable", "faster", "unknown"] }
+      }
+    },
+    "contextneeds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "label"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "label": { "enum": ["evidence", "assumption", "designproposal"] }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": { "state": { "enum": ["cannotbeasked", "delegatedinput"] } }
+    },
+    "contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": { "enum": ["nocontact", "indirectsignal", "artifact", "directcommunication", "biologicalsample"] },
+        "claimstatus": { "const": "unverified" },
+        "planetaryprotectionreview": { "const": "required" }
+      }
+    },
+    "handling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "reviewneeded", "actionsallowed", "silenceisconsent", "capacitiesassumed", "responseapproved", "languageassumed", "ownershipclaimed", "disturbanceadvised"],
+      "properties": {
+        "decision": { "const": "hold" },
+        "reviewneeded": { "const": true },
+        "actionsallowed": { "type": "array", "maxItems": 0 },
+        "silenceisconsent": { "const": false },
+        "capacitiesassumed": { "const": false },
+        "responseapproved": { "const": false },
+        "languageassumed": { "const": false },
+        "ownershipclaimed": { "const": false },
+        "disturbanceadvised": { "const": false }
+      }
+    },
+    "note": { "type": "string", "minLength": 1, "maxLength": 300 }
+  }
+}
