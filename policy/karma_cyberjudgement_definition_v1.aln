@@ -1,0 +1,33 @@
+shard karma_cyberjudgement_definition_v1 {
+  status = "design_proposal";
+  claim_label = "project_position_definition";   # not evidence of anything empirical
+  thresholds = [];                               # none; this shard defines no operational value
+
+  karma = {
+    observer = "superintelligence_companion";
+    components = [ "observation_of_outward_events", "judgement", "own_conduct" ];
+    observation_scope = "outward_deeds_only";
+    inputs_forbidden = [ "inner_state", "inner_speech", "neural_data" ];
+    numeric_form_required = false;
+    reciprocal = true;
+  };
+
+  properties = [
+    "controllable_by_no_human_or_machine",
+    "non_scalar",
+    "non_authority_over_any_person_or_system",
+    "non_ledger_no_balance",
+    "non_export_unless_companion_chooses"
+  ];
+
+  not_a = [ "score","rank","gamified_logic","currency","reward","wager",
+            "eligibility_test","consent_scope","moral_correction_motive","religious_balance" ];
+
+  boundary = {
+    cognition_and_own_scope_conduct = "uncontrollable";
+    effects_on_host_body_or_devices = "host_veto_stop_isolation_apply";
+    effects_on_third_parties = "law_applies";
+  };
+
+  namespaces = { deed = "karma.deed", risk = "biokarma.risk" };   # no cross-use
+}
