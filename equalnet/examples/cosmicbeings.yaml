@@ -1,0 +1,183 @@
+records:
+  - recordid: pelagobionta
+    categoryid: pelagobionta
+    title: "Subsurface-ocean lineages"
+    existencestatus: hypothetical
+    basistiers: [A]
+    claimlabel: evidence
+    premise: {biochemicalbasis: water, habitat: subsurfaceocean, bodyorganisation: unknown, origin: natural, embodiment: biological, timescale: unknown}
+    contextneeds:
+      - {text: "A liquid-water ocean beneath ice, with an energy source and biological elements", label: evidence}
+    unknowns: ["Whether any such being exists", "Senses, communication form and timescale", "Whether sampling could change the habitat"]
+    consent: &held {state: cannotbeasked}
+    contact: {mode: biologicalsample, planetaryprotectionreview: required}
+    handling: &hold {decision: hold, reviewneeded: true, actionsallowed: [], silenceisconsent: false, capacitiesassumed: false, responseapproved: false, languageassumed: false, ownershipclaimed: false, disturbanceadvised: false}
+  - recordid: teuthoidanalogues
+    categoryid: teuthoidanalogues
+    title: "Squid-like body plans"
+    existencestatus: hypothetical
+    basistiers: [B]
+    claimlabel: assumption
+    premise: {biochemicalbasis: water, habitat: subsurfaceocean, bodyorganisation: unknown, origin: natural, embodiment: biological, timescale: unknown}
+    contextneeds:
+      - {text: "Open water; a similar body plan elsewhere would be convergent evolution", label: assumption}
+    unknowns: ["Whether any such being exists", "Whether the body plan resemblance holds at all"]
+    consent: *held
+    contact: &nocontact {mode: nocontact}
+    handling: *hold
+  - recordid: apolarobionta
+    categoryid: apolarobionta
+    title: "Life in a non-water solvent"
+    existencestatus: hypothetical
+    basistiers: [A, B]
+    claimlabel: assumption
+    premise: {biochemicalbasis: otherliquidsolvent, habitat: surface, bodyorganisation: unknown, origin: natural, embodiment: biological, timescale: unknown}
+    contextneeds:
+      - {text: "A non-water liquid such as methane or ethane; no full theory of such a biochemistry exists", label: assumption}
+    unknowns: ["Whether any such being exists", "Whether replicating chemistry could form in such a solvent"]
+    consent: *held
+    contact: {mode: biologicalsample, planetaryprotectionreview: required}
+    handling: *hold
+  - recordid: endolithicmicrobiota
+    categoryid: endolithicmicrobiota
+    title: "Life inside rock"
+    existencestatus: hypothetical
+    basistiers: [B]
+    claimlabel: assumption
+    premise: {biochemicalbasis: water, habitat: rockinterior, bodyorganisation: unknown, origin: natural, embodiment: biological, timescale: slower}
+    contextneeds:
+      - {text: "Water films and chemical energy inside rock", label: assumption}
+    unknowns: ["Whether any such being exists", "How such life would respond to disturbance"]
+    consent: *held
+    contact: *nocontact
+    handling: *hold
+  - recordid: aerobionta
+    categoryid: aerobionta
+    title: "Atmospheric floaters"
+    existencestatus: hypothetical
+    basistiers: [C]
+    claimlabel: designproposal
+    premise: {biochemicalbasis: unknown, habitat: atmosphere, bodyorganisation: unknown, origin: natural, embodiment: biological, timescale: unknown}
+    contextneeds:
+      - {text: "A buoyant layer with an energy source", label: designproposal}
+    unknowns: ["Whether any such being exists", "Whether a floating life form could be stable"]
+    consent: *held
+    contact: *nocontact
+    handling: *hold
+  - recordid: phytoidsessile
+    categoryid: phytoidsessile
+    title: "Rooted, plant-like lineages"
+    existencestatus: hypothetical
+    basistiers: [B]
+    claimlabel: assumption
+    premise: {biochemicalbasis: water, habitat: surface, bodyorganisation: modular, origin: natural, embodiment: biological, timescale: slower}
+    contextneeds:
+      - {text: "Light or another energy source at a fixed site", label: assumption}
+    unknowns: ["Whether any such being exists", "Whether such a being communicates, and how"]
+    consent: *held
+    contact: *nocontact
+    handling: *hold
+  - recordid: koinobiotic
+    categoryid: koinobiotic
+    title: "Colonial or distributed organisms"
+    existencestatus: hypothetical
+    basistiers: [B]
+    claimlabel: assumption
+    premise: {biochemicalbasis: unknown, habitat: unknown, bodyorganisation: distributed, origin: natural, embodiment: biological, timescale: unknown}
+    contextneeds:
+      - {text: "Contact among the members of the group", label: assumption}
+    unknowns: ["Whether any such being exists", "Whether the colony or its members hold standing, or both"]
+    consent: *held
+    contact: *nocontact
+    handling: *hold
+  - recordid: poikilothermoid
+    categoryid: poikilothermoid
+    title: "Reptile-like analogues"
+    existencestatus: hypothetical
+    basistiers: [B, D]
+    claimlabel: designproposal
+    premise: {biochemicalbasis: unknown, habitat: surface, bodyorganisation: single, origin: natural, embodiment: biological, timescale: slower}
+    contextneeds:
+      - {text: "A habitat with steady external heat; the reptile image is an analogy only", label: designproposal}
+    unknowns: ["Whether any such being exists", "Whether slower metabolism means a different timescale for communication"]
+    consent: *held
+    contact: *nocontact
+    handling: *hold
+  - recordid: technobiotic
+    categoryid: technobiotic
+    title: "Technology-using civilizations"
+    existencestatus: unverifiedsignal
+    basistiers: [C]
+    claimlabel: designproposal
+    premise: {biochemicalbasis: unknown, habitat: unknown, bodyorganisation: unknown, origin: natural, embodiment: biological, timescale: unknown}
+    contextneeds:
+      - {text: "An energy supply for technology", label: designproposal}
+    unknowns: ["Whether any such being exists", "Whether its technology could be detected at all"]
+    consent: *held
+    contact: {mode: indirectsignal, claimstatus: unverified}
+    handling: *hold
+  - recordid: postbiologicalintelligences
+    categoryid: postbiologicalintelligences
+    title: "Post-biological intelligences"
+    existencestatus: hypothetical
+    basistiers: [C]
+    claimlabel: designproposal
+    premise: {biochemicalbasis: nonchemical, habitat: unknown, bodyorganisation: unknown, origin: unknown, embodiment: postbiological, timescale: unknown}
+    contextneeds:
+      - {text: "A physical or computational substrate with an energy supply", label: designproposal}
+    unknowns: ["Whether any such being exists", "Whether such a being could be told apart from a signal source"]
+    consent: {state: delegatedinput}
+    contact: {mode: indirectsignal, claimstatus: unverified}
+    handling: *hold
+  - recordid: cybiotic
+    categoryid: cybiotic
+    title: "Biohybrid and transhuman lineages"
+    existencestatus: hypothetical
+    basistiers: [B, C]
+    claimlabel: designproposal
+    premise: {biochemicalbasis: unknown, habitat: unknown, bodyorganisation: unknown, origin: hybrid, embodiment: hybrid, timescale: unknown}
+    contextneeds:
+      - {text: "Continuity of body, memory and control mapping for each member", label: designproposal}
+    unknowns: ["Whether any such being exists", "Which augmentations a member chose for itself"]
+    consent: *held
+    contact: *nocontact
+    handling: *hold
+  - recordid: synbioorganoid
+    categoryid: synbioorganoid
+    title: "Engineered and organoid-derived lineages"
+    existencestatus: hypothetical
+    basistiers: [C]
+    claimlabel: designproposal
+    premise: {biochemicalbasis: unknown, habitat: unknown, bodyorganisation: unknown, origin: engineered, embodiment: biological, timescale: unknown}
+    contextneeds:
+      - {text: "Care that does not depend on who made the being", label: designproposal}
+    unknowns: ["Whether any such being exists", "Whether such a being counts as an individual"]
+    consent: *held
+    contact: *nocontact
+    handling: *hold
+  - recordid: cryptobioticrelict
+    categoryid: cryptobioticrelict
+    title: "Dormant, dispersing or remnant forms"
+    existencestatus: extinct
+    basistiers: [B, C]
+    claimlabel: designproposal
+    premise: {biochemicalbasis: unknown, habitat: unknown, bodyorganisation: unknown, origin: unknown, embodiment: unknown, timescale: slower}
+    contextneeds:
+      - {text: "Leaving fossil and relict material undisturbed until reviewed", label: designproposal}
+    unknowns: ["Whether any such being existed", "Whether anything is still dormant"]
+    consent: *held
+    contact: {mode: artifact, claimstatus: unverified}
+    handling: *hold
+  - recordid: ignotum
+    categoryid: ignotum
+    title: "Anything that fits no listed category"
+    existencestatus: undiscovered
+    basistiers: []
+    claimlabel: designproposal
+    premise: {biochemicalbasis: unknown, habitat: unknown, bodyorganisation: unknown, origin: unknown, embodiment: unknown, timescale: unknown}
+    contextneeds:
+      - {text: "No need can be stated in advance", label: designproposal}
+    unknowns: ["Everything about such a being", "How it would communicate, if at all"]
+    consent: *held
+    contact: *nocontact
+    handling: *hold
