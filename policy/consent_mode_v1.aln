@@ -1,0 +1,31 @@
+# policy/consent_mode_v1.aln
+# ALN-style pseudocode. No standard ALN grammar is implied.
+shard consent_mode_v1 {
+  status    = "design_proposal";
+  default   = deny;
+  authority = "host_review";
+  inherits  = [ "forward_only_step_v1" ];
+
+  # Host-set two-valued attribute. It is orthogonal to grant, veto, stop, exit, isolation,
+  # protections, tier, and level. Only a host CyberVoice event with a fresh ticket changes it.
+  consent_mode = {
+    values             = [ "non_revocable", "revocable" ];
+    default            = "non_revocable";
+    toggle_actor       = "host_self";
+    toggle_channel     = "voice";
+    forbidden_channels = [ "neural", "platform" ];       # inner state and platforms never toggle or use the attribute
+    unchanged_by_mode  = [ "grant", "veto", "stop", "exit", "isolate", "recover", "tier", "level",
+                           "protections", "standing", "ordinary_assistance" ];
+    revoke_enabled_in  = "revocable";                     # the only event the revocable value enables
+    revoke_effect      = "consent_to_none";               # assumption: maps to the existing none state, no new state
+    revoke_scope       = "consent_only";                  # touches nothing else
+  };
+
+  # Refines forward_only_step_v1.concern. Values stay with the held design note.
+  contest_notice = {
+    contest_window_ref                = "cyberskill_note.A6";
+    window_start_event                = "accessible_notice_received";
+    extension_on_accessibility_request = UNRESOLVED;      # failure: hold; counsel review pending
+    local_authority_route_period      = UNRESOLVED;       # county or city route; statute not yet established
+  };
+}
