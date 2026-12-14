@@ -1,0 +1,24 @@
+shard local_authority_concern_v1 {
+  status   = "design_proposal";
+  inherits = [ "cyberrank_karma_integration_v1" ];
+  default  = deny;
+
+  concern_record = {
+    recorder = "local_authority";
+    fields   = [ "concern_id", "category", "timestamp", "policy_version", "evidence_ref_restricted", "effect" ];
+    effect   = "hold_further_integration_step";
+    reduction = "none";
+    categories = UNRESOLVED;                 # approved general operational categories
+    forbidden_content = [ "inner_state", "neural_data", "telemetry", "device_data",
+                          "identity_inference", "stability_score", "disclosure_refusal" ];
+  };
+
+  notice = { to = [ "host", "companion" ], format = "plain_language_accessible",
+             contest_window_ref = "cyberskill_note.A6" };   # value held there, not duplicated
+
+  closure = { closers = UNRESOLVED; failure = "hold" };
+
+  writes_only = [ "open_concern" ];
+  never_writes = [ "tier", "level", "rights", "standing", "access", "ordinary_assistance", "identity", "eligibility" ];
+  history = "append_only";
+}
