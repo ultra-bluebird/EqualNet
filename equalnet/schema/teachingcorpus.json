@@ -39,6 +39,10 @@
           }
         },
         "expectedstatus": { "enum": ["pass", "fail"] },
+        "expectedexit": {
+          "description": "Exact exit code the command must return. When absent, pass means 0 and fail means 1.",
+          "enum": [0, 1, 2]
+        },
         "claimlabel": {
           "enum": ["evidence", "assumption", "selfdescription", "designproposal", "projectpolicy", "law"]
         },
