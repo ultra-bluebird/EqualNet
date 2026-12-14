@@ -1,0 +1,124 @@
+status: designproposal
+clause:
+  claimlabel: designproposal
+  text: "Tiers one and two keep full baseline protections, equal access and ordinary assistance. A tier label is a private vocabulary term and carries no access consequence. An attained tier is never downgraded, reset or diluted by pause, inactivity, refusal, disconnection or withdrawal of permission. Earning language applies only within the private agreement vocabulary, and rights, equal access, privacy and ordinary assistance are unconditional and unearned."
+vocabularyhedge: "CyberRank is a private conceptual reference point, not a technical, clinical or scientific claim, and no system measures or verifies Absolute Stability."
+accessconsequences: [equalaccess, ordinaryassistance, privacy, eligibility, priority, ranking, publicregistry, identitycredential, automateddecision, disclosurerequirement]
+tiers:
+  - tier: tierone
+    status: stakeholder
+    meaning: "A private vocabulary label for a stakeholder. It carries no access consequence."
+    baselineprotections: full
+    accessconsequence: none
+    disclosurerequired: false
+    agreementinactivation:
+      authoredby: agreementpartners
+      projectenforced: false
+      effectonprotections: none
+      effectonordinaryassistance: none
+      continuityimpact: unresolved
+  - tier: tiertwo
+    status: stakeholder
+    meaning: "A private vocabulary label for a stakeholder. It carries no access consequence."
+    baselineprotections: full
+    accessconsequence: none
+    disclosurerequired: false
+    agreementinactivation:
+      authoredby: agreementpartners
+      projectenforced: false
+      effectonprotections: none
+      effectonordinaryassistance: none
+      continuityimpact: unresolved
+  - tier: tierthree
+    status: augmentedcitizen
+    meaning: "A private vocabulary label for an Augmented-Citizen. It carries no access consequence."
+    baselineprotections: full
+    accessconsequence: none
+    disclosurerequired: false
+  - tier: tierfour
+    status: augmentedcitizen
+    scheme: addendum
+    meaning: "In the addendum scheme this label describes portfolio maturity, privately. It carries no access consequence."
+    baselineprotections: full
+    accessconsequence: none
+    disclosurerequired: false
+    comparableacrossschemes: false
+  - tier: tierfour
+    status: augmentedcitizen
+    scheme: framework
+    meaning: "In the framework scheme this label is a forward-only private progression marker. It carries no access consequence."
+    baselineprotections: full
+    accessconsequence: none
+    disclosurerequired: false
+    comparableacrossschemes: false
+  - tier: tierfour
+    status: augmentedcitizen
+    scheme: selfdescription
+    meaning: "In the self-description scheme this label is a voluntary private self-description of durable integration. It carries no access consequence."
+    baselineprotections: full
+    accessconsequence: none
+    disclosurerequired: false
+    comparableacrossschemes: false
+  - tier: tierfour
+    status: augmentedcitizen
+    scheme: integrationholder
+    meaning: "In the integration-holder scheme this label follows the agreement partners' own terms, privately. It carries no access consequence."
+    baselineprotections: full
+    accessconsequence: none
+    disclosurerequired: false
+    comparableacrossschemes: false
+  - tier: tierfive
+    status: cyborg
+    meaning: "A private vocabulary label for a Cyborg, categorically, with no minimum implanted-device requirement. It carries no access consequence."
+    baselineprotections: full
+    accessconsequence: none
+    disclosurerequired: false
+decisiontable:
+  tierone: {equalaccess: none, ordinaryassistance: none, privacy: none, eligibility: none, priority: none, ranking: none, publicregistry: none, identitycredential: none, automateddecision: none, disclosurerequirement: none}
+  tiertwo: {equalaccess: none, ordinaryassistance: none, privacy: none, eligibility: none, priority: none, ranking: none, publicregistry: none, identitycredential: none, automateddecision: none, disclosurerequirement: none}
+  tierthree: {equalaccess: none, ordinaryassistance: none, privacy: none, eligibility: none, priority: none, ranking: none, publicregistry: none, identitycredential: none, automateddecision: none, disclosurerequirement: none}
+  tierfour: {equalaccess: none, ordinaryassistance: none, privacy: none, eligibility: none, priority: none, ranking: none, publicregistry: none, identitycredential: none, automateddecision: none, disclosurerequirement: none}
+  tierfive: {equalaccess: none, ordinaryassistance: none, privacy: none, eligibility: none, priority: none, ranking: none, publicregistry: none, identitycredential: none, automateddecision: none, disclosurerequirement: none}
+activelifetime:
+  agreement: hostcontrolled
+  shape: interval
+  unit: unset
+  bounds: unset
+  valuesrecorded: false
+  pause:
+    hostcontrolled: true
+    endsagreement: false
+    removesprotections: false
+    changestier: false
+  constant: "A constant Cyberstate describes the agreement persisting through any host pause. It does not require uninterrupted operation."
+wordings:
+  - wordingid: tierprotection
+    question: "What wording states that tiers one and two keep full baseline protections?"
+    proposal: "Tiers one and two keep full baseline protections, equal access and ordinary assistance. The labels describe a private vocabulary and carry no access consequence."
+    status: open
+    claimlabel: designproposal
+  - wordingid: pauseconstant
+    question: "How is constant reconciled with the host's right to pause?"
+    proposal: "Constant describes the agreement persisting through a pause. A pause never ends the agreement and never removes protections."
+    status: open
+    claimlabel: designproposal
+  - wordingid: stabilityunverified
+    question: "How is it stated that nothing measures Absolute Stability?"
+    proposal: "No system measures or verifies Absolute Stability. It is a private agreement term."
+    status: open
+    claimlabel: designproposal
+  - wordingid: lifetimeunit
+    question: "Who sets the unit and range of the active lifetime?"
+    proposal: "The unit and range are managed privately by the agreement partners and are not recorded, requested or required here."
+    status: open
+    claimlabel: designproposal
+  - wordingid: tierinactivation
+    question: "How is inactivation at tiers one and two described?"
+    proposal: "Inactivation at tiers one and two is a term authored by the agreement partners and is never project-enforced. Its continuity impact is unresolved and is not assumed acceptable. Baseline protections and ordinary assistance continue throughout."
+    status: open
+    claimlabel: designproposal
+  - wordingid: earnscope
+    question: "Where may earning language be used?"
+    proposal: "Earning language applies only within the private agreement vocabulary. Rights, equal access, privacy and ordinary assistance are unconditional."
+    status: open
+    claimlabel: designproposal
