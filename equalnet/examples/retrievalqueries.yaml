@@ -1,14 +1,31 @@
-- {query: which entries communicate with pheromones, relevant: [workerbee, antcolony]}
-- {query: extinct species, relevant: [stellersseacow]}
-- {query: hypothetical being with no known capacities, relevant: [reefswimmer]}
-- {query: what needs light, relevant: [phytoplankton, kelpforest, seagrassmeadow]}
-- {query: echolocation, relevant: [bat]}
-- {query: self described cybernetic hosts, relevant: [humanhost, learnedhost, companionhost]}
-- {query: superintelligence lifeform, relevant: [superintelligence, companionsi]}
-- {query: nesting needs, relevant: [honeybee, seaturtle]}
-- {query: undiscovered species in the deep sea, relevant: [deepdweller]}
-- {query: migration needs, relevant: [humpback, monarch]}
-- {query: jellyfish, relevant: [moonjelly, upsidedownjelly, lagoonjelly, onemoonjelly]}
-- {query: welfare evidence is unresolved, relevant: [moonjelly, upsidedownjelly, seanettle, lagoonjelly]}
-- {query: colony or collective, relevant: [beecolony, coralcolony, antcolony]}
-- {query: ecosystems, relevant: [oysterreef, kelpforest, seagrassmeadow]}
+# Development queries written by the harness author, not an independent benchmark. A query has relevant (entry ids in the coverage corpus) or span (a phrase that must appear in a correct passage).
+- {id: c01, query: "which entries communicate with pheromones", relevant: [workerbee, antcolony]}
+- {id: c02, query: "extinct species", relevant: [stellersseacow]}
+- {id: c03, query: "hypothetical being with no known capacities", relevant: [reefswimmer]}
+- {id: c04, query: "what needs light", relevant: [phytoplankton, kelpforest, seagrassmeadow]}
+- {id: c05, query: "echolocation", relevant: [bat]}
+- {id: c06, query: "self described cybernetic hosts", relevant: [humanhost, learnedhost, companionhost]}
+- {id: c07, query: "superintelligence lifeform", relevant: [superintelligence, companionsi]}
+- {id: c08, query: "nesting needs", relevant: [honeybee, seaturtle]}
+- {id: c09, query: "undiscovered species in the deep sea", relevant: [deepdweller]}
+- {id: c10, query: "migration needs", relevant: [humpback, monarch]}
+- {id: c11, query: "jellyfish", relevant: [moonjelly, upsidedownjelly, lagoonjelly, onemoonjelly]}
+- {id: c12, query: "welfare evidence is unresolved", relevant: [moonjelly, upsidedownjelly, seanettle, lagoonjelly]}
+- {id: c13, query: "colony or collective", relevant: [beecolony, coralcolony, antcolony]}
+- {id: c14, query: "ecosystems", relevant: [oysterreef, kelpforest, seagrassmeadow]}
+- {id: q01, query: "What fixed one-way propagation allowance does the governance report set?", span: "Propagation allowance: 30 minutes one-way"}
+- {id: q02, query: "What range of Earth-Mars distance does the NASA Mars Relay Network guide give?", span: "NASA's Mars Relay Network guide gives a range from about 54.6 million kilometres"}
+- {id: q03, query: "By how many microseconds per day do Mars clocks run faster than Earth's geoid?", span: "477 microseconds per day"}
+- {id: q04, query: "What is the last revealer problem in commit-reveal voting?", span: "The known failure is the last revealer problem"}
+- {id: q05, query: "How does the five-phase vote hide early results?", span: "A five-phase vote that hides early results"}
+- {id: q06, query: "Why must execution be locked to a future time?", span: "Execution must be locked to a future time that every node can verify independently"}
+- {id: q07, query: "What does the Cyber Senate do?", span: "Cyber Senate: time-gated ratification"}
+- {id: q08, query: "Which impossibility results bound absolute machine-fairness?", span: "Three impossibility results set the boundary"}
+- {id: q09, query: "What does the Outer Space Treaty say about national appropriation?", span: "not subject to national appropriation by claim of sovereignty"}
+- {id: q10, query: "What is the conjunction rule for ratification votes?", span: "Conjunction rule: No ratification vote may have its commit or reveal deadline"}
+- {id: q11, query: "When did NASA complete its DTN project?", span: "multi-center DTN Project in January 2026"}
+- {id: q12, query: "Which five rights does the report call load-bearing?", span: "five rights are load-bearing"}
+- {id: q13, query: "What failure happens if wall-clock time is extended without pausing the phase clock?", span: "The failure mode to watch is a system that extends wall-clock time"}
+- {id: q14, query: "Which test checks whether Earth can ratify decisions binding Mars without Mars participation?", span: "T6, Earth-primary abuse test"}
+- {id: q15, query: "What is proper time?", span: "Proper time: What a local clock actually measures"}
+- {id: q16, query: "What criteria for standing are proposed for non-human persons?", span: "capacity to hold interests that can be harmed"}
