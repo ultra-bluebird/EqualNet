@@ -1,0 +1,42 @@
+# policy/forward_only_step_v1.aln
+# ALN-style pseudocode. No standard ALN grammar is implied.
+shard forward_only_step_v1 {
+  status    = "design_proposal";
+  default   = deny;
+  authority = "host_review";
+  inherits  = [ "cyberrank_karma_integration_v1", "local_authority_concern_v1" ];
+
+  step = {
+    requires = [ "host_request", "compliance_met", "local_authority_observation_recorded",
+                 "companion_decision_admit", "companion_requirement_met", "no_open_concern", "within_caps" ];
+    on_failure       = "hold";      # never a reduction
+    reduction_events = "none";
+    cap_below_level  = "hold";      # a cap that falls below the current level changes nothing existing
+    floor_result     = "input";     # the integration floor result arrives as compliance_met
+  };
+
+  concern = {
+    phases                 = [ "none", "window", "elapsed" ];
+    closing_requires_phase = "elapsed";
+    contest_window_ref     = "cyberskill_note.A6";    # value is held there and is not repeated here
+    closers                = UNRESOLVED;              # host choice among closure_options; failure: hold
+    re_record_limit        = UNRESOLVED;              # how often a concern may be re-opened; failure: hold
+  };
+
+  # Coalitions that may close a concern after the window elapses.
+  # "comp" = the companion's final decision; "la" = a local-authority resolution record; "both" = a joint event.
+  closure_options = {
+    companion       = [ "comp" ];
+    local_authority = [ "la" ];
+    both            = [ "both" ];
+    either          = [ "comp", "la" ];
+  };
+
+  # Simulation bounds only. Nothing here is a use threshold.
+  model = {
+    status    = "simulation_only";
+    tier_max  = 2;
+    level_max = 3;
+    cap_max   = 4;
+  };
+}
