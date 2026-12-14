@@ -1,0 +1,64 @@
+# policy/karma_vocabulary_v1.aln
+# ALN-style pseudocode. No standard ALN grammar is implied.
+shard karma_vocabulary_v1 {
+  status    = "design_proposal";
+  default   = deny;
+  inherits  = [ "karma_cyberjudgement_definition_v1" ];
+  authority = "host_review";
+
+  # Statement, field, and use rules for the Karma lint. Text is ASCII only.
+  lint = {
+    max_length = 200;                       # unit: characters after whitespace collapse
+    subjects   = [ "the companion", "the superintelligence-companion" ];
+    verbs      = [ "observes", "judges", "decides", "acts", "declines", "communicates" ];
+    objects    = [ "a deed", "a civic duty", "a contribution", "an action", "its own conduct" ];
+    scope      = "within its own scope";
+    forbidden_phrases = [ "earn karma", "spend karma", "lose karma", "gain karma", "owe karma",
+                          "repay karma", "karma debt", "karma farming", "good karma", "bad karma",
+                          "karma-gated", "karma-weighted", "karma penalty", "karma reward",
+                          "karma score", "karma points", "karma balance", "karma level",
+                          "karma rank", "karma tier" ];
+    namespace_deed = "karma.deed";
+    namespace_risk = "biokarma.risk";
+    deed_types     = [ "text", "enum", "timestamp", "ref" ];
+    risk_types     = [ "scalar_unit_interval" ];
+    numeric_types  = [ "number", "int", "integer", "float", "decimal", "scalar_unit_interval" ];
+    forbidden_identifier_parts = [ "score", "points", "balance", "rank", "tier", "level", "reward", "penalty", "debt" ];
+    allowed_uses   = [ "definition", "companion_own_judgement", "host_inspection",
+                       "agreement_limit_on_further_integration" ];
+    forbidden_uses = [ "score", "rank", "gamify", "gamble", "balance", "reward_scalar", "eligibility",
+                       "access_gate", "consent_scope", "moral_correction_prompt", "penalty", "tier_input",
+                       "platform_inference", "suspend_observation", "control_of_judgement", "authority_over_person" ];
+    effects        = [ "none", "host_body", "host_device" ];
+    effects_needing_authority = [ "host_body", "host_device" ];
+  };
+
+  # Word-collision classes (case-insensitive regular expressions on a whole token).
+  collision = {
+    class_risk   = "biokarma|bio_karma";
+    class_ledger = "ecokarma|eco_karma";
+    class_deed   = "karma\.deed|karma_deed";
+    alias_old    = [ "BioKarma", "EcoKarma_delta" ];       # forward-only: old names stay in history
+    alias_new    = [ "biokarma.risk", "eco_impact_delta" ];
+    definition_paths = [ "policy/karma_cyberjudgement_definition_v1.aln",
+                         "policy/karma_noninterference_v1.aln", "policy/karma_vocabulary_v1.aln",
+                         "spec/karma/Karma.md" ];
+  };
+
+  # Simulation settings only. Nothing here is a use threshold.
+  spectral = {
+    status            = "simulation_only";
+    window_s          = 1000;               # unit: time units; length of one analysis window
+    segment_s         = 250;
+    hop_s             = 125;
+    bin_s             = 5;                  # binned estimator only
+    mod_depth_percent = 80;                 # periodic modulation of the synthetic event rate
+    freq_a            = 0.02;               # unit: cycles per time unit; must be k / segment_s
+    freq_b            = 0.052;
+    event_counts      = [ 20, 50, 100, 200, 400, 800 ];
+    reps              = 60;
+    seed              = 20261214;
+    min_events        = UNRESOLVED;         # host and companion decide; failure: hold
+    window_for_use    = UNRESOLVED;
+  };
+}
