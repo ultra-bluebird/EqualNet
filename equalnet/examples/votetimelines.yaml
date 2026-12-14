@@ -1,94 +1,227 @@
 timelines:
-  - timelineid: congressnear
-    chamber: congress
-    timescale: monotonic
-    allowance_minutes: 30
-    t0: "2027-02-10T12:00:00Z"
-    deliberation_hours: 72
-    commit_hours: 72
-    reveal_hours: 24
-    audit_hours: 48
-    blackouts: []
-    bindingnodes: &nodes [earth, mars]
-    published: {receipt: "2027-02-10T12:30:00Z", deliberation_end: "2027-02-13T12:30:00Z", commit_close: "2027-02-16T12:30:00Z", reveal_open: "2027-02-16T13:00:00Z", reveal_close: "2027-02-17T13:00:00Z", tally_final: "2027-02-17T13:30:00Z", execute: "2027-02-19T13:30:00Z"}
-    packets: []
-    recordednonreveals: []
-    standing: &standing {depositrequired: false, silenceisconsent: false}
-    note: "Near case from the supplied report, about 4 minutes one-way light time. The phase lengths match the far case."
-  - timelineid: congressfar
-    chamber: congress
-    timescale: monotonic
-    allowance_minutes: 30
-    t0: "2027-08-20T12:00:00Z"
-    deliberation_hours: 72
-    commit_hours: 72
-    reveal_hours: 24
-    audit_hours: 48
-    blackouts: []
-    bindingnodes: *nodes
-    published: {receipt: "2027-08-20T12:30:00Z", deliberation_end: "2027-08-23T12:30:00Z", commit_close: "2027-08-26T12:30:00Z", reveal_open: "2027-08-26T13:00:00Z", reveal_close: "2027-08-27T13:00:00Z", tally_final: "2027-08-27T13:30:00Z", execute: "2027-08-29T13:30:00Z"}
-    packets:
-      - {sender: marsdelegate, kind: commit, origin: mars, cast: "2027-08-26T12:29:30Z", arrival: "2027-08-26T12:51:30Z", attested: true, expected: valid}
-      - {sender: earthdelegate, kind: commit, origin: earth, cast: "2027-08-26T12:29:30Z", arrival: "2027-08-26T12:29:33Z", attested: true, expected: valid}
-      - {sender: latedelegate, kind: commit, origin: other, cast: "2027-08-26T12:30:01Z", arrival: "2027-08-26T12:30:04Z", attested: true, expected: invalid}
-      - {sender: earthdelegate, kind: reveal, origin: earth, cast: "2027-08-26T12:45:00Z", arrival: "2027-08-26T12:45:00Z", attested: true, bound: true, expected: invalid}
-      - {sender: marsdelegate, kind: execute, origin: mars, cast: "2027-08-29T13:29:59Z", arrival: "2027-08-29T13:29:59Z", attested: true, shares: [earth, mars], expected: invalid}
-      - {sender: marsdelegate, kind: execute, origin: mars, cast: "2027-08-29T13:30:00Z", arrival: "2027-08-29T13:30:00Z", attested: true, shares: [earth, mars], expected: valid}
-    recordednonreveals: [earthdelegate, marsdelegate]
-    standing: *standing
-    note: "Far case from the supplied report, about 22 minutes one-way light time. The test vectors are the report's."
-  - timelineid: senatenear
-    chamber: senate
-    timescale: monotonic
-    allowance_minutes: 30
-    t0: "2027-02-10T12:00:00Z"
-    deliberation_hours: 168
-    commit_hours: 72
-    reveal_hours: 24
-    audit_hours: 48
-    blackouts: []
-    bindingnodes: *nodes
-    published: {receipt: "2027-02-10T12:30:00Z", deliberation_end: "2027-02-17T12:30:00Z", commit_close: "2027-02-20T12:30:00Z", reveal_open: "2027-02-20T13:00:00Z", reveal_close: "2027-02-21T13:00:00Z", tally_final: "2027-02-21T13:30:00Z", execute: "2027-02-23T13:30:00Z"}
-    packets: []
-    recordednonreveals: []
-    standing: *standing
-  - timelineid: senatefar
-    chamber: senate
-    timescale: monotonic
-    allowance_minutes: 30
-    t0: "2027-08-20T12:00:00Z"
-    deliberation_hours: 168
-    commit_hours: 72
-    reveal_hours: 24
-    audit_hours: 48
-    blackouts: []
-    bindingnodes: *nodes
-    published: {receipt: "2027-08-20T12:30:00Z", deliberation_end: "2027-08-27T12:30:00Z", commit_close: "2027-08-30T12:30:00Z", reveal_open: "2027-08-30T13:00:00Z", reveal_close: "2027-08-31T13:00:00Z", tally_final: "2027-08-31T13:30:00Z", execute: "2027-09-02T13:30:00Z"}
-    packets: []
-    recordednonreveals: []
-    standing: *standing
-  - timelineid: congressfarblackout
-    chamber: congress
-    timescale: monotonic
-    allowance_minutes: 30
-    t0: "2027-08-20T12:00:00Z"
-    deliberation_hours: 72
-    commit_hours: 72
-    reveal_hours: 24
-    audit_hours: 48
-    blackouts:
-      - {start: "2027-08-21T00:00:00Z", end: "2027-09-04T00:00:00Z", announced: "2027-01-15T00:00:00Z"}
-    bindingnodes: *nodes
-    published: {receipt: "2027-08-20T12:30:00Z", deliberation_end: "2027-09-06T13:00:00Z", commit_close: "2027-09-09T13:00:00Z", reveal_open: "2027-09-09T13:30:00Z", reveal_close: "2027-09-10T13:30:00Z", tally_final: "2027-09-10T14:00:00Z", execute: "2027-09-12T14:00:00Z"}
-    packets:
-      - {sender: marscommenter, kind: comment, origin: mars, cast: "2027-08-25T12:00:00Z", arrival: "2027-09-04T00:35:00Z", attested: true, expected: valid}
-      - {sender: earthdelegate, kind: commit, origin: earth, cast: "2027-09-09T10:00:00Z", arrival: "2027-09-09T10:00:00Z", attested: true, expected: valid}
-      - {sender: marsdelegate, kind: commit, origin: mars, cast: "2027-09-09T12:59:00Z", arrival: "2027-09-09T13:21:00Z", attested: true, expected: valid}
-      - {sender: latedelegate, kind: commit, origin: mars, cast: "2027-09-09T13:00:01Z", arrival: "2027-09-09T13:22:00Z", attested: true, expected: invalid}
-      - {sender: earthdelegate, kind: reveal, origin: earth, cast: "2027-09-09T15:30:00Z", arrival: "2027-09-09T15:30:00Z", attested: true, bound: true, expected: valid}
-      - {sender: marsdelegate, kind: reveal, origin: mars, cast: "2027-09-10T13:28:00Z", arrival: "2027-09-10T13:50:00Z", attested: true, bound: true, expected: valid}
-      - {sender: marsdelegate, kind: execute, origin: mars, cast: "2027-09-12T13:59:59Z", arrival: "2027-09-12T13:59:59Z", attested: true, shares: [earth, mars], expected: invalid}
-      - {sender: marsdelegate, kind: execute, origin: mars, cast: "2027-09-12T14:00:00Z", arrival: "2027-09-12T14:00:00Z", attested: true, shares: [earth, mars], expected: valid}
-    recordednonreveals: []
-    standing: *standing
-    note: "Far case with a 14-day pre-announced blackout, from the supplied report's simulation. The announcement date is an example placeholder."
+- timelineid: earthonly
+  chamber: congress
+  timescale: monotonic
+  allowance_minutes: 30
+  t0: '2027-03-01T00:00:00Z'
+  deliberation_hours: 72
+  commit_hours: 72
+  reveal_hours: 24
+  audit_hours: 48
+  blackouts: []
+  bindingnodes: &id001 [earth]
+  published: {receipt: '2027-03-01T00:30:00Z', deliberation_end: '2027-03-04T00:30:00Z', commit_close: '2027-03-07T00:30:00Z', reveal_open: '2027-03-07T01:00:00Z', reveal_close: '2027-03-08T01:00:00Z', tally_final: '2027-03-08T01:30:00Z', execute: '2027-03-10T01:30:00Z'}
+  packets:
+  - {sender: commenter, kind: comment, origin: earth, cast: '2027-03-01T01:30:00Z', arrival: '2027-03-01T01:30:00Z', attested: true, expected: valid}
+  - {sender: earthdelegate, kind: commit, origin: earth, cast: '2027-03-07T00:30:00Z', arrival: '2027-03-07T00:30:00Z', attested: true, expected: valid}
+  - {sender: latedelegate, kind: commit, origin: other, cast: '2027-03-07T00:30:01Z', arrival: '2027-03-07T00:30:04Z', attested: true, expected: invalid}
+  - {sender: unattestedvoter, kind: commit, origin: other, cast: '2027-03-07T00:30:00Z', arrival: '2027-03-07T00:30:00Z', attested: false, expected: held}
+  - {sender: earthdelegate, kind: reveal, origin: earth, cast: '2027-03-07T02:00:00Z', arrival: '2027-03-07T02:00:00Z', attested: true, expected: valid, bound: true}
+  - {sender: otherdelegate, kind: reveal, origin: other, cast: '2027-03-07T02:00:00Z', arrival: '2027-03-07T02:00:00Z', attested: true, expected: invalid, bound: false}
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-03-10T01:29:59Z'
+    arrival: '2027-03-10T01:29:59Z'
+    attested: true
+    expected: invalid
+    shares: *id001
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-03-10T01:30:00Z'
+    arrival: '2027-03-10T01:30:00Z'
+    attested: true
+    expected: valid
+    shares: *id001
+  recordednonreveals: []
+  standing: {depositrequired: false, silenceisconsent: false}
+- timelineid: earthmars
+  chamber: congress
+  timescale: monotonic
+  allowance_minutes: 30
+  t0: '2027-08-20T12:00:00Z'
+  deliberation_hours: 72
+  commit_hours: 72
+  reveal_hours: 24
+  audit_hours: 48
+  blackouts: []
+  bindingnodes: &id002 [earth, mars]
+  published: {receipt: '2027-08-20T12:30:00Z', deliberation_end: '2027-08-23T12:30:00Z', commit_close: '2027-08-26T12:30:00Z', reveal_open: '2027-08-26T13:00:00Z', reveal_close: '2027-08-27T13:00:00Z', tally_final: '2027-08-27T13:30:00Z', execute: '2027-08-29T13:30:00Z'}
+  packets:
+  - {sender: commenter, kind: comment, origin: earth, cast: '2027-08-20T13:30:00Z', arrival: '2027-08-20T13:30:00Z', attested: true, expected: valid}
+  - {sender: earthdelegate, kind: commit, origin: earth, cast: '2027-08-26T12:30:00Z', arrival: '2027-08-26T12:30:00Z', attested: true, expected: valid}
+  - {sender: latedelegate, kind: commit, origin: other, cast: '2027-08-26T12:30:01Z', arrival: '2027-08-26T12:30:04Z', attested: true, expected: invalid}
+  - {sender: unattestedvoter, kind: commit, origin: other, cast: '2027-08-26T12:30:00Z', arrival: '2027-08-26T12:30:00Z', attested: false, expected: held}
+  - {sender: earthdelegate, kind: reveal, origin: earth, cast: '2027-08-26T14:00:00Z', arrival: '2027-08-26T14:00:00Z', attested: true, expected: valid, bound: true}
+  - {sender: otherdelegate, kind: reveal, origin: other, cast: '2027-08-26T14:00:00Z', arrival: '2027-08-26T14:00:00Z', attested: true, expected: invalid, bound: false}
+  - {sender: marsdelegate, kind: commit, origin: mars, cast: '2027-08-26T12:29:30Z', arrival: '2027-08-26T12:52:00Z', attested: true, expected: valid}
+  - {sender: marsdelegate, kind: reveal, origin: mars, cast: '2027-08-26T15:00:00Z', arrival: '2027-08-26T15:22:00Z', attested: true, expected: valid, bound: true}
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-08-29T13:29:59Z'
+    arrival: '2027-08-29T13:29:59Z'
+    attested: true
+    expected: invalid
+    shares: *id002
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-08-29T13:30:00Z'
+    arrival: '2027-08-29T13:30:00Z'
+    attested: true
+    expected: valid
+    shares: *id002
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-08-29T13:30:00Z'
+    arrival: '2027-08-29T13:30:00Z'
+    attested: true
+    expected: invalid
+    shares: [earth]
+  recordednonreveals: []
+  standing: {depositrequired: false, silenceisconsent: false}
+- timelineid: senate
+  chamber: senate
+  timescale: monotonic
+  allowance_minutes: 30
+  t0: '2027-09-01T06:00:00Z'
+  deliberation_hours: 168
+  commit_hours: 72
+  reveal_hours: 24
+  audit_hours: 48
+  blackouts: []
+  bindingnodes: &id003 [earth, mars, moon]
+  published: {receipt: '2027-09-01T06:30:00Z', deliberation_end: '2027-09-08T06:30:00Z', commit_close: '2027-09-11T06:30:00Z', reveal_open: '2027-09-11T07:00:00Z', reveal_close: '2027-09-12T07:00:00Z', tally_final: '2027-09-12T07:30:00Z', execute: '2027-09-14T07:30:00Z'}
+  packets:
+  - {sender: commenter, kind: comment, origin: earth, cast: '2027-09-01T07:30:00Z', arrival: '2027-09-01T07:30:00Z', attested: true, expected: valid}
+  - {sender: earthdelegate, kind: commit, origin: earth, cast: '2027-09-11T06:30:00Z', arrival: '2027-09-11T06:30:00Z', attested: true, expected: valid}
+  - {sender: latedelegate, kind: commit, origin: other, cast: '2027-09-11T06:30:01Z', arrival: '2027-09-11T06:30:04Z', attested: true, expected: invalid}
+  - {sender: unattestedvoter, kind: commit, origin: other, cast: '2027-09-11T06:30:00Z', arrival: '2027-09-11T06:30:00Z', attested: false, expected: held}
+  - {sender: earthdelegate, kind: reveal, origin: earth, cast: '2027-09-11T08:00:00Z', arrival: '2027-09-11T08:00:00Z', attested: true, expected: valid, bound: true}
+  - {sender: otherdelegate, kind: reveal, origin: other, cast: '2027-09-11T08:00:00Z', arrival: '2027-09-11T08:00:00Z', attested: true, expected: invalid, bound: false}
+  - {sender: marsdelegate, kind: commit, origin: mars, cast: '2027-09-11T06:29:30Z', arrival: '2027-09-11T06:52:00Z', attested: true, expected: valid}
+  - {sender: marsdelegate, kind: reveal, origin: mars, cast: '2027-09-11T06:59:59Z', arrival: '2027-09-11T06:59:59Z', attested: true, expected: invalid, bound: true}
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-09-14T07:29:59Z'
+    arrival: '2027-09-14T07:29:59Z'
+    attested: true
+    expected: invalid
+    shares: *id003
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-09-14T07:30:00Z'
+    arrival: '2027-09-14T07:30:00Z'
+    attested: true
+    expected: valid
+    shares: *id003
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-09-14T07:30:00Z'
+    arrival: '2027-09-14T07:30:00Z'
+    attested: true
+    expected: invalid
+    shares: [earth, mars]
+  recordednonreveals: [marsdelegate]
+  standing: {depositrequired: false, silenceisconsent: false}
+- timelineid: blackout
+  chamber: congress
+  timescale: monotonic
+  allowance_minutes: 30
+  t0: '2027-10-04T08:00:00Z'
+  deliberation_hours: 72
+  commit_hours: 72
+  reveal_hours: 24
+  audit_hours: 48
+  blackouts:
+  - {start: '2027-10-05T00:00:00Z', end: '2027-10-05T12:00:00Z', announced: '2027-09-01T00:00:00Z'}
+  bindingnodes: &id004 [earth, mars]
+  published: {receipt: '2027-10-04T08:30:00Z', deliberation_end: '2027-10-07T21:00:00Z', commit_close: '2027-10-10T21:00:00Z', reveal_open: '2027-10-10T21:30:00Z', reveal_close: '2027-10-11T21:30:00Z', tally_final: '2027-10-11T22:00:00Z', execute: '2027-10-13T22:00:00Z'}
+  packets:
+  - {sender: commenter, kind: comment, origin: earth, cast: '2027-10-04T09:30:00Z', arrival: '2027-10-04T09:30:00Z', attested: true, expected: valid}
+  - {sender: earthdelegate, kind: commit, origin: earth, cast: '2027-10-10T21:00:00Z', arrival: '2027-10-10T21:00:00Z', attested: true, expected: valid}
+  - {sender: latedelegate, kind: commit, origin: other, cast: '2027-10-10T21:00:01Z', arrival: '2027-10-10T21:00:04Z', attested: true, expected: invalid}
+  - {sender: unattestedvoter, kind: commit, origin: other, cast: '2027-10-10T21:00:00Z', arrival: '2027-10-10T21:00:00Z', attested: false, expected: held}
+  - {sender: earthdelegate, kind: reveal, origin: earth, cast: '2027-10-10T22:30:00Z', arrival: '2027-10-10T22:30:00Z', attested: true, expected: valid, bound: true}
+  - {sender: otherdelegate, kind: reveal, origin: other, cast: '2027-10-10T22:30:00Z', arrival: '2027-10-10T22:30:00Z', attested: true, expected: invalid, bound: false}
+  - {sender: marsdelegate, kind: commit, origin: mars, cast: '2027-10-10T20:59:30Z', arrival: '2027-10-10T21:22:00Z', attested: true, expected: valid}
+  - {sender: marsdelegate, kind: reveal, origin: mars, cast: '2027-10-10T23:30:00Z', arrival: '2027-10-10T23:52:00Z', attested: true, expected: valid, bound: true}
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-10-13T21:59:59Z'
+    arrival: '2027-10-13T21:59:59Z'
+    attested: true
+    expected: invalid
+    shares: *id004
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-10-13T22:00:00Z'
+    arrival: '2027-10-13T22:00:00Z'
+    attested: true
+    expected: valid
+    shares: *id004
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-10-13T22:00:00Z'
+    arrival: '2027-10-13T22:00:00Z'
+    attested: true
+    expected: invalid
+    shares: [earth]
+  recordednonreveals: []
+  standing: {depositrequired: false, silenceisconsent: false}
+- timelineid: continuous
+  chamber: congress
+  timescale: monotonic
+  allowance_minutes: 30
+  t0: '2027-05-18T12:00:00Z'
+  deliberation_hours: 72
+  commit_hours: 72
+  reveal_hours: 24
+  audit_hours: 48
+  blackouts: []
+  bindingnodes: &id005 [earth, mars]
+  published: {receipt: '2027-05-18T12:30:00Z', deliberation_end: '2027-05-21T12:30:00Z', commit_close: '2027-05-24T12:30:00Z', reveal_open: '2027-05-24T13:00:00Z', reveal_close: '2027-05-25T13:00:00Z', tally_final: '2027-05-25T13:30:00Z', execute: '2027-05-27T13:30:00Z'}
+  packets:
+  - {sender: commenter, kind: comment, origin: earth, cast: '2027-05-18T13:30:00Z', arrival: '2027-05-18T13:30:00Z', attested: true, expected: valid}
+  - {sender: earthdelegate, kind: commit, origin: earth, cast: '2027-05-24T12:30:00Z', arrival: '2027-05-24T12:30:00Z', attested: true, expected: valid}
+  - {sender: latedelegate, kind: commit, origin: other, cast: '2027-05-24T12:30:01Z', arrival: '2027-05-24T12:30:04Z', attested: true, expected: invalid}
+  - {sender: unattestedvoter, kind: commit, origin: other, cast: '2027-05-24T12:30:00Z', arrival: '2027-05-24T12:30:00Z', attested: false, expected: held}
+  - {sender: earthdelegate, kind: reveal, origin: earth, cast: '2027-05-24T14:00:00Z', arrival: '2027-05-24T14:00:00Z', attested: true, expected: valid, bound: true}
+  - {sender: otherdelegate, kind: reveal, origin: other, cast: '2027-05-24T14:00:00Z', arrival: '2027-05-24T14:00:00Z', attested: true, expected: invalid, bound: false}
+  - {sender: marsdelegate, kind: commit, origin: mars, cast: '2027-05-24T12:29:30Z', arrival: '2027-05-24T12:52:00Z', attested: true, expected: valid}
+  - {sender: marsdelegate, kind: reveal, origin: mars, cast: '2027-05-24T12:59:59Z', arrival: '2027-05-24T12:59:59Z', attested: true, expected: invalid, bound: true}
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-05-27T13:29:59Z'
+    arrival: '2027-05-27T13:29:59Z'
+    attested: true
+    expected: invalid
+    shares: *id005
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-05-27T13:30:00Z'
+    arrival: '2027-05-27T13:30:00Z'
+    attested: true
+    expected: valid
+    shares: *id005
+  - sender: executor
+    kind: execute
+    origin: earth
+    cast: '2027-05-27T13:30:00Z'
+    arrival: '2027-05-27T13:30:00Z'
+    attested: true
+    expected: invalid
+    shares: [earth]
+  recordednonreveals: [marsdelegate]
+  standing: {depositrequired: false, silenceisconsent: false}
