@@ -1,0 +1,149 @@
+defaults: &defaults
+  evidencelabel: design proposal
+  host_decision: null
+  review: {host_reviewed: false, reviewer: null, date: null}
+  withdrawal_effect: none
+  tightening_only: true
+decisions:
+  - <<: *defaults
+    id: attestationmethod
+    question: How is a cast time attested away from Earth?
+    options: [{id: witnessquorum, note: "signed times from a witness quorum plus the light-time floor"}, {id: beaconanchored, note: "quorum plus an absolute-time beacon and hash-chain anchoring"}, {id: plainclaim, note: "accept a bundle creation time as claimed"}]
+    proposal: witnessquorum
+    evidence: ["a creation time is a claim, not a proof; backdating inside the tolerance cannot be told from clock error", "the light-time floor refuses any claim earlier than the beacon plus the one-way light time"]
+    unknowns: ["attestation method for real witnesses", "who runs the witnesses and how they are held accountable"]
+  - <<: *defaults
+    id: witnesscount
+    question: How many witnesses, and what quorum?
+    unit: witnesses
+    stricter: higher
+    options: [{id: seven, value: 7, note: "quorum 5; false-accept 0.47%"}, {id: thirteen, value: 13, note: "quorum 9; false-accept 0.017%"}, {id: twentytwo, value: 22, note: "quorum 15; false-accept 0.00013%"}]
+    proposal: thirteen
+    evidence: ["rates are for a 1 s backdating, 20% of witnesses compromised, jitter 100 ms and tolerance 300 ms, and assume independent compromise"]
+    unknowns: ["the real compromise fraction", "whether witness failures are independent"]
+  - <<: *defaults
+    id: attestationtolerance
+    question: What attestation tolerance is accepted, given that backdating inside it is undetectable?
+    unit: milliseconds
+    stricter: lower
+    options: [{id: tight, value: 300, note: "three times a jitter of 100 ms"}, {id: medium, value: 600}, {id: loose, value: 1200}]
+    proposal: tight
+    evidence: ["with the tolerance at three times the jitter, jitter of 400 ms gives a false-accept rate of 80% and 800 ms about 100%", "honest packets are accepted above 99.9999% at three sigma"]
+    unknowns: ["the real witness clock jitter"]
+  - <<: *defaults
+    id: beaconinterval
+    question: How often is the beacon head published?
+    unit: milliseconds
+    stricter: lower
+    options: [{id: fast, value: 250}, {id: medium, value: 1000}, {id: slow, value: 10000}]
+    proposal: fast
+    evidence: ["the backdating left undetectable is the beacon interval plus its jitter, so it should not exceed the tolerance"]
+    unknowns: ["relay jitter of the beacon", "the cost of publishing at this rate"]
+  - <<: *defaults
+    id: graceperiod
+    question: Is any grace added to execution beyond tally-final plus audit?
+    unit: milliseconds
+    options: [{id: none, value: 0, note: "execution is tally-final plus audit"}, {id: declared, value: 1800000, note: "an explicit 30 minutes, declared in each timeline with its reason"}]
+    proposal: none
+    evidence: ["the 30 minutes in the report formula cannot be derived from any parameter", "a declared grace is the only way the checker admits extra time"]
+    unknowns: ["what the 30 minutes was meant to cover"]
+  - <<: *defaults
+    id: timescale
+    question: Which time scale carries durations, and how are leap seconds handled?
+    options: [{id: monotonicmilliseconds, note: "durations in a monotonic scale with no leap seconds; UTC for display only"}, {id: utcwallclock, note: "durations in UTC wall-clock time"}]
+    proposal: monotonicmilliseconds
+    evidence: ["the day of the 2016 leap second lasts 86,401 s, and wall-clock arithmetic is off by one second across it", "UTC becomes continuous from 2027-05-20 under the 2026 resolution, so the 37 s offset is kept after the table ends, which is an assumption about the future"]
+    unknowns: ["any leap second announced before 2027-05-20 would need a new table row"]
+  - <<: *defaults
+    id: blackoutthreshold
+    question: At what Sun-Earth-Mars angle does a link count as blacked out?
+    unit: degrees
+    stricter: higher
+    options: [{id: two, value: 2, note: "windows of 17.0, 15.6, 11.7 and 10.1 days in 2028, 2030, 2032 and 2034"}, {id: three, value: 3, note: "27, 23.5, 19 and 17 days"}, {id: five, value: 5, note: "46, 39, 33 and 30 days"}]
+    proposal: two
+    evidence: ["windows derived from approximate elements match agency notices for 2008 to 2021 within a day", "the threshold depends on the link and frequency band, and agencies have used both 2 and 5 degrees"]
+    unknowns: ["the thresholds of the real links", "a check against JPL Horizons output"]
+  - <<: *defaults
+    id: blackoutmargin
+    question: How long after a blackout does the governance clock resume?
+    unit: minutes
+    stricter: higher
+    options: [{id: thirty, value: 30}, {id: sixty, value: 60}]
+    proposal: thirty
+    evidence: ["overlapping and touching blackouts merge, and a gap shorter than the margin merges too"]
+    unknowns: ["relay recovery time after a conjunction"]
+  - <<: *defaults
+    id: receiptallowance
+    question: What fixed allowance for relay delay and margin sits on top of the worst-case light time?
+    unit: minutes
+    stricter: higher
+    options: [{id: keepsupplied, value: 7.8, note: "5 minutes relay plus 2.8 minutes margin, as supplied"}, {id: quantilederived, note: "an upper confidence bound on a relay-delay quantile, fixed for everyone"}]
+    proposal: keepsupplied
+    evidence: ["22.2 + 5 + 2.8 is 30 minutes, 30.05 with the unrounded light time", "the 2.8 minute margin is about 450 times the clock drift over a synodic period and leap seconds do not need it, so it can only be a delay-tail margin", "no delay logs were supplied, so neither number is shown to be right or wrong"]
+    unknowns: ["relay delay logs", "whether store-and-forward waits follow orbiter pass schedules"]
+  - <<: *defaults
+    id: relayquantile
+    question: Which quantile and confidence must the allowance cover?
+    unit: quantile
+    stricter: higher
+    options: [{id: p999, value: 0.999, note: "2,995 clean samples bound exceedance below 0.1% at 95% confidence"}, {id: p9999, value: 0.9999, note: "29,956 clean samples for 0.01%"}]
+    proposal: p999
+    evidence: ["with 7.8 minutes, a light exponential tail of mean 1 minute fits the 99.9th percentile and a heavy lognormal tail does not"]
+    unknowns: ["the real delay distribution"]
+  - <<: *defaults
+    id: clockcorrection
+    question: How is the Mars clock rate corrected, and how long may a clock go uncorrected?
+    unit: days
+    stricter: lower
+    options: [{id: correctateachattestation, value: 1}, {id: monthly, value: 30}, {id: nevercorrect, value: 779.94}]
+    proposal: correctateachattestation
+    evidence: ["an uncorrected clock drifts 0.174 s a year and 0.373 s per synodic period, reaches 1 ms in 2.1 days and 0.3 s in 628 days", "the drift does not affect window ordering, only the attestation tolerance and casts within a fraction of a second of a boundary"]
+    unknowns: ["the areoid constant and its source", "the oscillator drift of real clocks"]
+  - <<: *defaults
+    id: timelockmechanism
+    question: How is a withheld vote counted without a deposit?
+    options: [{id: verifiedpuzzles, note: "repeated-squaring puzzles with proof of well-formedness; opening is relative to the solver's start"}, {id: beaconlock, note: "timelock encryption to an absolute beacon round; trust moves to a threshold of beacon nodes"}, {id: recordednonreveal, note: "no mechanism; a non-reveal is recorded and the quorum can be denied"}]
+    proposal: beaconlock
+    evidence: ["without a mechanism a coalition denied a decision in 31%, 79% and 59% of runs at 5, 10 and 15 members under the simulated quorum", "a 72.5 hour puzzle delay protects only commitments made 47.5 hours or more before close"]
+    unknowns: ["an audited time-lock library", "who runs the beacon and how it is held accountable"]
+  - <<: *defaults
+    id: openingcapacity
+    question: How many parallel openers, and what adversary speed-up, must the time-lock design withstand?
+    unit: cores
+    stricter: higher
+    options: [{id: four, value: 4, note: "37.6% no decision at 10 withholders"}, {id: sixteen, value: 16}, {id: sixtyfour, value: 64, note: "0% at 10 withholders"}]
+    proposal: sixtyfour
+    evidence: ["safe puzzle delay is 72.5 hours at no speed-up, 145 at 2 times and 725 at 10 times", "a malformed puzzle that is missed half the time brings the attack back at 3.4% for 15 withholders"]
+    unknowns: ["the real speed-up of specialised hardware", "who supplies the openers"]
+  - <<: *defaults
+    id: affectedclaimrule
+    question: Does a filed claim of impact make a node binding?
+    options: [{id: claimbinds, note: "a claim before commit close adds the node, accepted as self-description; risk of a veto by a mistaken claim, which holds execution and is reported"}, {id: claimconsults, note: "a claim adds consultation only"}]
+    proposal: claimbinds
+    evidence: ["omission never excludes a node: a node the proposal does not mention is binding", "execution needs a valid share from every binding node and is held, never replaced by another rule"]
+    unknowns: ["how a mistaken or abusive claim is resolved without replacing consent"]
+  - <<: *defaults
+    id: keynotice
+    question: How much notice before a new key takes effect, and who may revoke?
+    unit: hours
+    stricter: higher
+    options: [{id: onehour, value: 1}, {id: oneday, value: 24}, {id: oneweek, value: 168}]
+    proposal: oneday
+    evidence: ["a notice period leaves an overlap in which both keys are valid, so rotation never halts a node", "a revocation is signed by another valid key of the same node, so a node with one key has no way to recover"]
+    unknowns: ["a recovery path for a node that has lost every key", "the distance and blackout effect on notice"]
+  - <<: *defaults
+    id: fairnessbasis
+    question: Which basis measures effective clear deliberation time?
+    options: [{id: receipt, note: "from the moment a node holds the proposal; far case 941.6 s disparity"}, {id: official, note: "from the published start of deliberation; zero unless a link is out"}, {id: both, note: "report both, per node group"}]
+    proposal: both
+    evidence: ["the receipt basis gives about 16 minutes in the far case and the official basis gives zero, so the basis is a policy decision", "a 12 hour link outage on one node gives 12 hours of disparity on both bases"]
+    unknowns: ["the real five timelines", "real node groups"]
+  - <<: *defaults
+    id: disparityflag
+    question: At what disparity is a timeline flagged for review?
+    unit: milliseconds
+    stricter: lower
+    options: [{id: anynonzero, value: 0}, {id: attestationtolerance, value: 300}, {id: nothreshold, note: "report only, with no flag"}]
+    proposal: nothreshold
+    evidence: ["attestation error alone gives a mean disparity of 0.2 s at 0.1 s sigma, so a flag at zero would always fire"]
+    unknowns: ["what disparity the nodes themselves consider unfair"]
