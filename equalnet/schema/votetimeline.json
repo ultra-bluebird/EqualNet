@@ -1,99 +1,110 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Vote timeline",
-  "description": "A recorded vote timeline for checking time-based fairness rules. It records instants, parameters and packets; it casts, counts and executes nothing.",
+  "title": "Recorded vote timeline",
   "type": "object",
   "additionalProperties": false,
-  "required": ["timelineid", "chamber", "timescale", "allowance_minutes", "t0", "deliberation_hours", "commit_hours", "reveal_hours", "audit_hours", "blackouts", "bindingnodes", "published", "packets", "recordednonreveals", "standing"],
+  "required": [
+    "timelineid",
+    "chamber",
+    "timescale",
+    "allowance_minutes",
+    "t0",
+    "deliberation_hours",
+    "commit_hours",
+    "reveal_hours",
+    "audit_hours",
+    "blackouts",
+    "bindingnodes",
+    "published",
+    "packets",
+    "recordednonreveals",
+    "standing"
+  ],
   "properties": {
-    "timelineid": { "type": "string", "pattern": "^[a-z]{3,40}$" },
-    "chamber": { "enum": ["congress", "senate"] },
-    "timescale": { "const": "monotonic" },
-    "allowance_minutes": { "const": 30 },
-    "t0": { "$ref": "#/$defs/instant" },
-    "deliberation_hours": { "type": "integer", "minimum": 1, "maximum": 2000 },
-    "commit_hours": { "type": "integer", "minimum": 1, "maximum": 2000 },
-    "reveal_hours": { "type": "integer", "minimum": 1, "maximum": 2000 },
-    "audit_hours": { "type": "integer", "minimum": 1, "maximum": 2000 },
+    "timelineid": {"$ref": "#/$defs/name"},
+    "chamber": {"enum": ["congress", "senate"]},
+    "timescale": {"const": "monotonic"},
+    "allowance_minutes": {"const": 30},
+    "t0": {"$ref": "#/$defs/instant"},
+    "deliberation_hours": {"$ref": "#/$defs/hours"},
+    "commit_hours": {"$ref": "#/$defs/hours"},
+    "reveal_hours": {"$ref": "#/$defs/hours"},
+    "audit_hours": {"$ref": "#/$defs/hours"},
     "blackouts": {
       "type": "array",
-      "maxItems": 10,
+      "maxItems": 50,
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["start", "end", "announced"],
         "properties": {
-          "start": { "$ref": "#/$defs/instant" },
-          "end": { "$ref": "#/$defs/instant" },
-          "announced": { "$ref": "#/$defs/instant" }
+          "start": {"$ref": "#/$defs/instant"},
+          "end": {"$ref": "#/$defs/instant"},
+          "announced": {"$ref": "#/$defs/instant"}
         }
       }
     },
     "bindingnodes": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 20,
+      "maxItems": 50,
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^[a-z]{3,40}$" }
+      "items": {"$ref": "#/$defs/name"}
     },
     "published": {
       "type": "object",
       "additionalProperties": false,
       "required": ["receipt", "deliberation_end", "commit_close", "reveal_open", "reveal_close", "tally_final", "execute"],
       "properties": {
-        "receipt": { "$ref": "#/$defs/instant" },
-        "deliberation_end": { "$ref": "#/$defs/instant" },
-        "commit_close": { "$ref": "#/$defs/instant" },
-        "reveal_open": { "$ref": "#/$defs/instant" },
-        "reveal_close": { "$ref": "#/$defs/instant" },
-        "tally_final": { "$ref": "#/$defs/instant" },
-        "execute": { "$ref": "#/$defs/instant" }
+        "receipt": {"$ref": "#/$defs/instant"},
+        "deliberation_end": {"$ref": "#/$defs/instant"},
+        "commit_close": {"$ref": "#/$defs/instant"},
+        "reveal_open": {"$ref": "#/$defs/instant"},
+        "reveal_close": {"$ref": "#/$defs/instant"},
+        "tally_final": {"$ref": "#/$defs/instant"},
+        "execute": {"$ref": "#/$defs/instant"}
       }
     },
     "packets": {
       "type": "array",
-      "maxItems": 200,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["sender", "kind", "origin", "cast", "arrival", "attested", "expected"],
-        "properties": {
-          "sender": { "type": "string", "pattern": "^[a-z]{3,40}$" },
-          "kind": { "enum": ["comment", "commit", "reveal", "execute"] },
-          "origin": { "enum": ["earth", "mars", "other"] },
-          "cast": { "$ref": "#/$defs/instant" },
-          "arrival": { "$ref": "#/$defs/instant" },
-          "attested": { "type": "boolean" },
-          "bound": { "type": "boolean" },
-          "shares": {
-            "type": "array",
-            "maxItems": 20,
-            "items": { "type": "string", "pattern": "^[a-z]{3,40}$" }
-          },
-          "expected": { "enum": ["valid", "invalid", "held"] }
-        }
-      }
+      "maxItems": 5000,
+      "items": {"$ref": "#/$defs/packet"}
     },
     "recordednonreveals": {
       "type": "array",
-      "maxItems": 200,
-      "items": { "type": "string", "pattern": "^[a-z]{3,40}$" }
+      "maxItems": 5000,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/name"}
     },
     "standing": {
       "type": "object",
       "additionalProperties": false,
       "required": ["depositrequired", "silenceisconsent"],
       "properties": {
-        "depositrequired": { "const": false },
-        "silenceisconsent": { "const": false }
+        "depositrequired": {"const": false},
+        "silenceisconsent": {"const": false}
       }
-    },
-    "note": { "type": "string", "minLength": 1, "maxLength": 300 }
+    }
   },
   "$defs": {
-    "instant": {
-      "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    "instant": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "hours": {"type": "integer", "minimum": 1, "maximum": 100000},
+    "name": {"type": "string", "pattern": "^[a-z0-9_-]{1,64}$"},
+    "packet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sender", "kind", "origin", "cast", "arrival", "attested", "expected"],
+      "properties": {
+        "sender": {"$ref": "#/$defs/name"},
+        "kind": {"enum": ["comment", "commit", "reveal", "execute"]},
+        "origin": {"$ref": "#/$defs/name"},
+        "cast": {"$ref": "#/$defs/instant"},
+        "arrival": {"$ref": "#/$defs/instant"},
+        "attested": {"type": "boolean"},
+        "expected": {"enum": ["valid", "invalid", "held"]},
+        "bound": {"type": "boolean"},
+        "shares": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/name"}}
+      }
     }
   }
 }
