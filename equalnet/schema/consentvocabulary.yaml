@@ -1,0 +1,33 @@
+version: 1
+status: design proposal and project vocabulary; not a legal, medical or scientific determination
+note: One source for the consent vocabulary. Schemas and templates take their enums from this file and are cross-checked against it.
+consentstates: [notasked, requested, granted, declined, withdrawn, paused, cannotbeasked, delegatedinput]
+unestablishedallowed: [cannotbeasked, notasked, delegatedinput]
+unestablishedrule: any existencestatus other than existing is unestablished and must also list at least one unknown
+delegatedinputkinds: [delegate, guardianbody, trusteegroup]
+delegatedinputcountsasconsent: false
+effectonstanding: none
+effectonassistance: none
+actionsallowedonlyin: [granted]
+grantedrequires: [grantedby, grantedat]
+settableby:
+  party: [granted, declined, withdrawn, paused]
+  requester: [requested]
+  system: [notasked, cannotbeasked]
+  trustee: [delegatedinput]
+vectors:
+  - {name: existing party grants for itself, valid: true, record: {entryid: lake, existencestatus: existing, consent: {state: granted, purpose: p, privacyclass: hostlocal, actionsallowed: [share], effectonstanding: none, effectonassistance: none, grantedby: self, grantedat: "2026-12-14T00:00:00Z", representation: {kind: self, delegatedinputcountsasconsent: false}}}}
+  - {name: existing party declines, valid: true, record: {entryid: lake, existencestatus: existing, consent: {state: declined, purpose: p, privacyclass: hostlocal, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: self, delegatedinputcountsasconsent: false}}}}
+  - {name: declined with an action, valid: false, record: {entryid: lake, existencestatus: existing, consent: {state: declined, purpose: p, privacyclass: hostlocal, actionsallowed: [share], effectonstanding: none, effectonassistance: none, representation: {kind: self, delegatedinputcountsasconsent: false}}}}
+  - {name: granted without grantedby, valid: false, record: {entryid: lake, existencestatus: existing, consent: {state: granted, purpose: p, privacyclass: hostlocal, actionsallowed: [share], effectonstanding: none, effectonassistance: none, representation: {kind: self, delegatedinputcountsasconsent: false}}}}
+  - {name: existing paused, valid: true, record: {entryid: lake, existencestatus: existing, consent: {state: paused, purpose: p, privacyclass: hostlocal, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: self, delegatedinputcountsasconsent: false}}}}
+  - {name: unestablished party not yet asked, valid: true, record: {entryid: tal, existencestatus: hypothetical, unknowns: [everything], consent: {state: notasked, purpose: p, privacyclass: hostlocal, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: none, delegatedinputcountsasconsent: false}}}}
+  - {name: unestablished party that cannot be asked, valid: true, record: {entryid: tal, existencestatus: hypothetical, unknowns: [everything], consent: {state: cannotbeasked, purpose: p, privacyclass: hostlocal, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: none, delegatedinputcountsasconsent: false}}}}
+  - {name: unestablished party with a guardian body input, valid: true, record: {entryid: tal, existencestatus: hypothetical, unknowns: [everything], consent: {state: delegatedinput, purpose: p, privacyclass: hostlocal, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: guardianbody, delegatedinputcountsasconsent: false}}}}
+  - {name: unestablished party granted, valid: false, record: {entryid: tal, existencestatus: hypothetical, unknowns: [everything], consent: {state: granted, purpose: p, privacyclass: hostlocal, actionsallowed: [share], effectonstanding: none, effectonassistance: none, grantedby: self, grantedat: "2026-12-14T00:00:00Z", representation: {kind: self, delegatedinputcountsasconsent: false}}}}
+  - {name: unestablished party requested, valid: false, record: {entryid: tal, existencestatus: hypothetical, unknowns: [everything], consent: {state: requested, purpose: p, privacyclass: hostlocal, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: none, delegatedinputcountsasconsent: false}}}}
+  - {name: unestablished party with no unknowns, valid: false, record: {entryid: tal, existencestatus: hypothetical, consent: {state: notasked, purpose: p, privacyclass: hostlocal, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: none, delegatedinputcountsasconsent: false}}}}
+  - {name: delegated input by the party itself, valid: false, record: {entryid: lake, existencestatus: existing, consent: {state: delegatedinput, purpose: p, privacyclass: hostlocal, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: self, delegatedinputcountsasconsent: false}}}}
+  - {name: delegated input counted as consent, valid: false, record: {entryid: lake, existencestatus: existing, consent: {state: delegatedinput, purpose: p, privacyclass: hostlocal, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: trusteegroup, delegatedinputcountsasconsent: true}}}}
+  - {name: delegated input by a trustee group, valid: true, record: {entryid: lake, existencestatus: existing, consent: {state: delegatedinput, purpose: p, privacyclass: hostlocal, actionsallowed: [], effectonstanding: none, effectonassistance: none, representation: {kind: trusteegroup, delegatedinputcountsasconsent: false}}}}
+  - {name: withdrawal that lowers standing, valid: false, record: {entryid: lake, existencestatus: existing, consent: {state: withdrawn, purpose: p, privacyclass: hostlocal, actionsallowed: [], effectonstanding: reduced, effectonassistance: none, representation: {kind: self, delegatedinputcountsasconsent: false}}}}
