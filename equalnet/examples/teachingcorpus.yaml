@@ -29,6 +29,7 @@ lessons:
     files: ["equalnet/tools/dimensioncheck.py"]
     command: ["python", "equalnet/tools/dimensioncheck.py", "--expr", "ln(10)*k", "--var", "k=1/day", "--result", "day"]
     expectedstatus: fail
+    expectedexit: 1
   - lessonid: seedederrors
     title: "How many unit errors does the checker catch"
     goal: "Run the seeded-error benchmark on the formula corpus and read which kinds of error slip through"
@@ -41,3 +42,22 @@ lessons:
     files: ["equalnet/policy/consentrules.lua", "equalnet/lua/policysandbox.lua", "equalnet/tests/policysandboxtests.lua"]
     command: ["lua", "equalnet/tests/policysandboxtests.lua"]
     expectedstatus: pass
+  - lessonid: siteformulas
+    title: "Unit checks for supplied site formulas"
+    goal: "Run the seeded-error benchmark on formulas from a supplied research text on recharge, dispersion, timing, grids and waste thresholds"
+    files: ["equalnet/examples/siteformulacorpus.yaml", "equalnet/tools/dimensioncheck.py"]
+    command: ["python", "equalnet/tools/dimensioncheck.py", "--benchmark", "--corpus", "equalnet/examples/siteformulacorpus.yaml"]
+    expectedstatus: pass
+    claimlabel: designproposal
+    plainsummary: "Checks that the units in each supplied formula agree. Nothing here is run or released."
+    limits: "A unit check cannot show a formula is physically right, and it permits no release, injection, flight or hardware use."
+  - lessonid: resistancemismatch
+    title: "A resistance entered as a speed"
+    goal: "See the checker flag a resistance given in m/s where seconds per metre are needed before adding it to a settling velocity"
+    files: ["equalnet/tools/dimensioncheck.py"]
+    command: ["python", "equalnet/tools/dimensioncheck.py", "--expr", "vg + 1/r", "--var", "vg=m/s", "--var", "r=m/s", "--result", "m/s"]
+    expectedstatus: fail
+    expectedexit: 1
+    claimlabel: designproposal
+    plainsummary: "A wrong unit on one term makes the sum meaningless, and the checker says so."
+    limits: "This teaches unit reading only and says nothing about any real deposition."
