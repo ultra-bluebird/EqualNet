@@ -1,20 +1,33 @@
 """Lightweight dimension and unit-scale checker with a seeded-error benchmark.
 
-It tracks the exponents of nine base dimensions and a scale factor relative to SI units. It catches
+It tracks the exponents of ten base dimensions and a scale factor relative to SI units. It catches
 inconsistent sums, comparisons and results, transcendental functions of a quantity with units, and unit
 prefix mismatches. A bare non-zero number combined with a quantity that has units is reported separately
 as bare_literal, because project code often keeps units only in a variable name. Zero is compatible with
 any unit. It cannot catch an error that keeps the dimensions and scale intact, such as a wrong constant or
 a swapped plus and minus. Offset units such as degrees Celsius are not supported.
 
-Corpus expressions are untrusted input. Before any number is computed, each expression must pass a
-whitelist of syntax nodes (numbers, names, + - * / **, comparisons and the listed functions) and a length
-limit. Numbers are then computed by a small evaluator that never calls eval, exec or compile.
+Corpus expressions and unit texts are untrusted input. Before anything is read or computed, each one must
+pass a whitelist of syntax nodes (numbers, names, + - * / **, comparisons and the listed functions), a
+length limit and a size limit. The caret is read as a power everywhere. Numbers are computed by a small
+evaluator that never calls eval, exec or compile. A corpus is checked as a whole before any formula is used:
+ids are unique, variable names are plain identifiers, every unit parses and every list has the right type.
+
+Exposure units. mJ, uJ, kJ, kcal, mW, uW and kW are defined, and token is a counted base dimension. The
+UV index is the dimensionless unit uvi. One index stands for 0.025 W/m2 of erythemally weighted irradiance,
+a constant the checker cannot see, so a formula must declare it as a variable with units. A power of a
+quantity with units, such as (h/href)**1.3, is only unit-free when h and href share a scale, and the
+checker reports a mismatch as result_scale.
+
+Benchmark. Each formula is mutated one operator at a time. A mutant that does not change the number on
+random inputs is set aside as equivalent. A draw where the original formula itself cannot be evaluated is
+skipped. Formulas with an unexpected finding or a declared known finding are reported and not mutated.
 
 Usage:
   python dimensioncheck.py --selftest
   python dimensioncheck.py --benchmark [--corpus PATH]
   python dimensioncheck.py --expr "ln(10)/k" --var k=1/day --result day
+  python dimensioncheck.py --units
 Exit codes: 0 success, 1 a self-test failed, the expression has issues or a corpus formula is flagged,
 2 malformed or refused input.
 """
@@ -33,16 +46,19 @@ from typing import Optional
 
 import yaml
 
-BASES = ("m", "kg", "s", "A", "K", "mol", "cd", "person", "co2e")
+BASES = ("m", "kg", "s", "A", "K", "mol", "cd", "person", "co2e", "token")
 ZERO = tuple(Fraction(0) for _ in BASES)
 SEED = 20261213
 DEFAULTCORPUS = Path(__file__).resolve().parent.parent / "examples" / "formulacorpus.yaml"
 MAXEXPR = 500
 MAXNODES = 200
+MAXFILE = 1_000_000
+MAXFORMULAS = 2000
+IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9]*")
 
 
 class UnitError(ValueError):
-    """Raised for an unknown, malformed or refused unit or expression."""
+    """Raised for an unknown, malformed or refused unit, expression or corpus."""
 
 
 @dataclass(frozen=True)
@@ -67,12 +83,17 @@ UNITS = {
     "kWh": unit(3.6e6, kg=1, m=2, s=-2), "person": unit(1, person=1),
     "W": unit(1, kg=1, m=2, s=-3), "Pa": unit(1, kg=1, m=-1, s=-2), "kgco2e": unit(1, co2e=1),
     "J": unit(1, kg=1, m=2, s=-2), "ppm": unit(1e-6),
+    "mJ": unit(1e-3, kg=1, m=2, s=-2), "uJ": unit(1e-6, kg=1, m=2, s=-2), "kJ": unit(1e3, kg=1, m=2, s=-2),
+    "kcal": unit(4184, kg=1, m=2, s=-2), "mW": unit(1e-3, kg=1, m=2, s=-3), "uW": unit(1e-6, kg=1, m=2, s=-3),
+    "kW": unit(1e3, kg=1, m=2, s=-3), "uvi": unit(1), "token": unit(1, token=1),
 }
 ALTERNATES = {
     "mg": ["g", "kg", "ug"], "g": ["mg", "kg"], "kg": ["g", "mg"], "ug": ["mg"],
     "mm": ["m", "cm"], "cm": ["m", "mm"], "m": ["cm", "mm", "km"], "km": ["m"],
     "s": ["min", "h"], "min": ["s", "h"], "h": ["s", "min", "day"], "day": ["h", "s"],
     "mmol": ["mol"], "mol": ["mmol"],
+    "mJ": ["J", "uJ", "kJ"], "uJ": ["mJ", "J"], "kJ": ["J", "mJ", "kcal"], "kcal": ["J", "kJ"],
+    "mW": ["W", "uW", "kW"], "uW": ["mW", "W"], "kW": ["W", "mW"],
 }
 POOL = ("s", "m", "kg", "mol", "K")
 FUNCS = {"ln": math.log, "log10": math.log10, "exp": math.exp, "sqrt": math.sqrt, "abs": abs, "min": min, "max": max}
@@ -107,9 +128,9 @@ def safetree(expr: str) -> ast.Expression:
     if not isinstance(expr, str) or not expr.strip() or len(expr) > MAXEXPR:
         raise UnitError(f"an expression must be text of 1 to {MAXEXPR} characters")
     try:
-        tree = ast.parse(expr, mode="eval")
+        tree = ast.parse(expr.replace("^", "**"), mode="eval")
     except (SyntaxError, ValueError, RecursionError, MemoryError) as err:
-        raise UnitError(f"cannot read expression {expr!r}") from err
+        raise UnitError(f"cannot read expression {expr[:60]!r}") from err
     count = 0
     for node in ast.walk(tree):
         count += 1
@@ -158,10 +179,10 @@ def numeric(expr: str, values: dict):
 
     try:
         result = walk(tree)
-    except (ArithmeticError, KeyError, TypeError, RecursionError) as err:
-        raise ValueError(f"cannot evaluate {expr!r}: {type(err).__name__}") from err
+    except (ArithmeticError, ValueError, KeyError, TypeError, RecursionError) as err:
+        raise ValueError(f"cannot evaluate {expr[:60]!r}: {type(err).__name__}") from err
     if isinstance(result, complex):
-        raise ValueError(f"cannot evaluate {expr!r}: the result is complex")
+        raise ValueError(f"cannot evaluate {expr[:60]!r}: the result is complex")
     return result
 
 
@@ -270,27 +291,17 @@ class Evaluator:
 
 
 def parseunit(text: str) -> Quantity:
-    if not isinstance(text, str) or len(text) > MAXEXPR:
-        raise UnitError("a unit must be text of at most 500 characters")
-    try:
-        tree = ast.parse(text.replace("^", "**"), mode="eval")
-    except (SyntaxError, ValueError, RecursionError, MemoryError) as err:
-        raise UnitError(f"cannot read unit {text!r}") from err
+    tree = safetree(text)
     ev = Evaluator()
     result = ev.quantity(tree.body, UNITS)
     if ev.issues:
-        raise UnitError(f"unknown or malformed unit {text!r}")
+        raise UnitError(f"unknown or malformed unit {text[:60]!r}")
     return result
 
 
 def check(expr: str, variables: dict, result: str) -> tuple:
-    if not isinstance(expr, str) or len(expr) > MAXEXPR:
-        raise UnitError(f"an expression must be text of at most {MAXEXPR} characters")
     env = {name: parseunit(text) for name, text in variables.items()}
-    try:
-        tree = ast.parse(expr.replace("^", "**"), mode="eval")
-    except (SyntaxError, ValueError, RecursionError, MemoryError) as err:
-        raise UnitError(f"cannot read expression {expr!r}") from err
+    tree = safetree(expr)
     ev = Evaluator()
     got = ev.quantity(tree.body, env)
     want = parseunit(result)
@@ -301,29 +312,46 @@ def check(expr: str, variables: dict, result: str) -> tuple:
     return ev.issues, got
 
 
-def loadcorpus(path: Path) -> list:
-    try:
-        formulas = yaml.safe_load(path.read_text(encoding="utf-8"))["formulas"]
-    except (OSError, yaml.YAMLError, KeyError, TypeError) as err:
-        raise UnitError(f"cannot read the corpus {path}: {err}") from err
-    if not isinstance(formulas, list):
-        raise UnitError("the corpus formulas must be a list")
+def validatecorpus(formulas) -> list:
+    if not isinstance(formulas, list) or not 1 <= len(formulas) <= MAXFORMULAS:
+        raise UnitError(f"the corpus formulas must be a list of 1 to {MAXFORMULAS} items")
     needed = {"formulaid", "expr", "vars", "result", "provenance", "source"}
+    seen = set()
     for formula in formulas:
         if not isinstance(formula, dict):
             raise UnitError("every corpus formula must be a mapping")
         if not needed <= set(formula):
             raise UnitError(f"formula {formula.get('formulaid')} lacks {sorted(needed - set(formula))}")
         label = formula["formulaid"]
+        if not isinstance(label, str) or not label or label in seen:
+            raise UnitError(f"formula id {label!r} must be unique text")
+        seen.add(label)
         if not isinstance(formula["vars"], dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in formula["vars"].items()):
             raise UnitError(f"formula {label}: vars must map names to unit text")
-        if not isinstance(formula["result"], str) or not isinstance(formula["provenance"], str):
-            raise UnitError(f"formula {label}: result and provenance must be text")
+        if any(not IDENTIFIER.fullmatch(name) or name in FUNCS for name in formula["vars"]):
+            raise UnitError(f"formula {label}: variable names must be plain identifiers that are not function names")
+        if not isinstance(formula["result"], str) or not isinstance(formula["provenance"], str) or not isinstance(formula["source"], str):
+            raise UnitError(f"formula {label}: result, provenance and source must be text")
+        known = formula.get("knownissues", [])
+        if not isinstance(known, list) or not all(isinstance(code, str) for code in known):
+            raise UnitError(f"formula {label}: knownissues must be a list of text")
         try:
             safetree(formula["expr"])
+            for text in (*formula["vars"].values(), formula["result"]):
+                parseunit(text)
         except UnitError as err:
             raise UnitError(f"formula {label} is refused: {err}") from err
     return formulas
+
+
+def loadcorpus(path: Path) -> list:
+    try:
+        if path.stat().st_size > MAXFILE:
+            raise UnitError(f"the corpus {path} is larger than {MAXFILE} bytes")
+        formulas = yaml.safe_load(path.read_text(encoding="utf-8"))["formulas"]
+    except (OSError, yaml.YAMLError, KeyError, TypeError) as err:
+        raise UnitError(f"cannot read the corpus {path}: {err}") from err
+    return validatecorpus(formulas)
 
 
 KINDS = ("dropfactor", "exponent", "swapmuldiv", "muladd", "swapaddsub", "wrongconstant")
@@ -370,7 +398,7 @@ class Rewriter(ast.NodeTransformer):
 
 
 def expressionmutants(formula: dict):
-    base = ast.parse(formula["expr"], mode="eval")
+    base = safetree(formula["expr"])
     for kind in KINDS:
         probe = Rewriter(kind, -1)
         probe.visit(copy.deepcopy(base))
@@ -397,7 +425,10 @@ def declarationmutants(formula: dict):
 def changesbehaviour(original: str, mutated: str, names: list, rng: random.Random) -> bool:
     for _ in range(6):
         values = {name: rng.uniform(0.5, 3.0) for name in names}
-        before = numeric(original, values)
+        try:
+            before = numeric(original, values)
+        except ValueError:
+            continue
         try:
             after = numeric(mutated, values)
         except ValueError:
@@ -418,7 +449,8 @@ def benchmark(formulas: list, seed: int = SEED) -> dict:
             known[formula["formulaid"]] = codes
         elif codes or expected:
             flagged[formula["formulaid"]] = codes
-    formulas = [f for f in formulas if f["formulaid"] not in known]
+    skipped = set(known) | set(flagged)
+    mutated = [f for f in formulas if f["formulaid"] not in skipped]
     stats = {kind: [0, 0, 0] for kind in KINDS + ("unitswap", "unitprefix")}
     groups = {}
     misses = {}
@@ -433,7 +465,7 @@ def benchmark(formulas: list, seed: int = SEED) -> dict:
             group[2] += 1
             misses.setdefault(kind, []).append(f"{formula['formulaid']}: {example}")
 
-    for formula in formulas:
+    for formula in mutated:
         names = list(formula["vars"])
         for kind, expr, variables in expressionmutants(formula):
             if not changesbehaviour(formula["expr"], expr, names, rng):
@@ -442,7 +474,7 @@ def benchmark(formulas: list, seed: int = SEED) -> dict:
             tally(kind, formula, bool(check(expr, variables, formula["result"])[0]), expr)
         for kind, expr, variables in declarationmutants(formula):
             tally(kind, formula, bool(check(expr, variables, formula["result"])[0]), str(variables))
-    return {"seed": seed, "formulas": len(formulas), "flagged": flagged, "known": known, "stats": stats, "groups": groups, "misses": misses}
+    return {"seed": seed, "formulas": len(mutated), "flagged": flagged, "known": known, "stats": stats, "groups": groups, "misses": misses}
 
 
 SELFTESTS = [
@@ -465,6 +497,15 @@ SELFTESTS = [
     ("max(a, 1.0)", {"a": "m^3"}, "m^3", {"bare_literal"}),
     ("old - sev*dk/scale", {"old": "ppm", "sev": "ppm", "dk": "ppm", "scale": "ppm"}, "ppm", set()),
     ("old - sev*dk", {"old": "ppm", "sev": "ppm", "dk": "ppm"}, "ppm", {"add_scale"}),
+    ("cap/(uvi*rate)", {"cap": "mJ/cm^2", "uvi": "uvi", "rate": "mJ/cm^2/s"}, "s", set()),
+    ("cap/(uvi*rate)", {"cap": "mJ/cm^2", "uvi": "uvi", "rate": "J/cm^2/s"}, "s", {"result_scale"}),
+    ("(h/href)**1.3", {"h": "mJ/cm^2", "href": "mJ/cm^2"}, "1", set()),
+    ("(h/href)**1.3", {"h": "mJ/cm^2", "href": "J/cm^2"}, "1", {"result_scale"}),
+    ("a + b", {"a": "mJ/cm^2", "b": "J/cm^2"}, "mJ/cm^2", {"add_scale"}),
+    ("a + b", {"a": "mJ/cm^2", "b": "mW/cm^2"}, "mJ/cm^2", {"add_dimension"}),
+    ("n*e", {"n": "token", "e": "J/token"}, "J", set()),
+    ("x", {"x": "kcal"}, "J", {"result_scale"}),
+    ("uvi*e", {"uvi": "uvi", "e": "W/m^2"}, "W/m^2", set()),
 ]
 HOSTILE = [
     "().__class__",
@@ -480,50 +521,84 @@ HOSTILE = [
     "open(x)",
     "a < b < c",
     "x // y",
+    "x % y",
+    "x @ y",
+    "not x",
+    "x and y",
+    "(1, 2)",
+    "ln(x)(y)",
+    "-" * 400 + "1",
     "a" * 600,
+    "",
 ]
 NUMERIC = [
     ("x + 1", {"x": 2.0}, 3.0),
     ("max(x, 5) - min(x, 1)", {"x": 2.0}, 4.0),
     ("x < 3", {"x": 2.0}, True),
+    ("x^2", {"x": 3.0}, 9.0),
 ]
-NUMERICFAIL = ["x / 0", "9 ** 9 ** 9 ** 9", "(0 - 8) ** 0.5", "unknown + 1"]
+NUMERICFAIL = ["x / 0", "9 ** 9 ** 9 ** 9", "(0 - 8) ** 0.5", "unknown + 1", "ln(0)", "sqrt(0 - 1)"]
+GOODFORMULA = {"formulaid": "g", "expr": "a*b", "vars": {"a": "m", "b": "s"}, "result": "m*s", "provenance": "test", "source": "test"}
+BADCORPORA = [
+    ("an empty corpus", []),
+    ("a duplicate id", [GOODFORMULA, dict(GOODFORMULA)]),
+    ("a variable name that is not an identifier", [{**GOODFORMULA, "vars": {"1a": "m", "b": "s"}}]),
+    ("a variable named as a function", [{**GOODFORMULA, "vars": {"ln": "m", "b": "s"}}]),
+    ("a hostile expression", [{**GOODFORMULA, "expr": "a.real*b"}]),
+    ("an unknown unit", [{**GOODFORMULA, "vars": {"a": "furlong", "b": "s"}}]),
+    ("known issues that are not a list", [{**GOODFORMULA, "knownissues": "add_scale"}]),
+    ("a missing field", [{k: v for k, v in GOODFORMULA.items() if k != "source"}]),
+    ("a formula that is not a mapping", ["a*b"]),
+]
 
 
 def selftest() -> int:
     failed = 0
+
+    def expect(label: str, ok: bool) -> None:
+        nonlocal failed
+        failed += not ok
+        print(("pass " if ok else "FAIL ") + label)
+
     for expr, variables, result, expected in SELFTESTS:
         got = {code for code, _ in check(expr, variables, result)[0]}
-        ok = got == expected
-        failed += not ok
-        print(("pass " if ok else "FAIL ") + f"{expr!r} expected {sorted(expected)} got {sorted(got)}")
-    try:
-        parseunit("furlong")
-        failed += 1
-        print("FAIL unknown unit was accepted")
-    except UnitError:
-        print("pass unknown unit refused")
+        expect(f"{expr!r} expected {sorted(expected)} got {sorted(got)}", got == expected)
+    expect("unknown unit refused", _refused(lambda: parseunit("furlong")))
+    expect("hostile unit text refused", _refused(lambda: parseunit("__import__('os')")) and _refused(lambda: parseunit("")))
+    expect("hostile expression refused by check", _refused(lambda: check("x.real", {"x": "m"}, "m")))
     for expr in HOSTILE:
-        try:
-            safetree(expr)
-            failed += 1
-            print(f"FAIL hostile expression was accepted: {expr[:40]!r}")
-        except UnitError:
-            print(f"pass hostile expression refused: {expr[:40]!r}")
+        expect(f"hostile expression refused: {expr[:40]!r}", _refused(lambda e=expr: safetree(e)))
     for expr, values, expected in NUMERIC:
         got = numeric(expr, values)
-        ok = got == expected
-        failed += not ok
-        print(("pass " if ok else "FAIL ") + f"numeric {expr!r} expected {expected} got {got}")
+        expect(f"numeric {expr!r} expected {expected} got {got}", got == expected)
     for expr in NUMERICFAIL:
-        try:
-            numeric(expr, {"x": 1.0})
-            failed += 1
-            print(f"FAIL numeric {expr!r} should have been refused")
-        except ValueError:
-            print(f"pass numeric {expr!r} refused")
+        expect(f"numeric {expr!r} refused", _refused(lambda e=expr: numeric(e, {"x": 1.0})))
+    for label, corpus in BADCORPORA:
+        expect(f"corpus with {label} refused", _refused(lambda c=corpus: validatecorpus(c)))
+    expect("a good corpus is accepted", validatecorpus([GOODFORMULA]) == [GOODFORMULA])
+    expect("a formula whose original cannot be evaluated is set aside", changesbehaviour("sqrt(x - 5)", "sqrt(x - 6)", ["x"], random.Random(1)) is False)
+    expect("a mutant that cannot be evaluated counts as behaviour-changing", changesbehaviour("x + 1", "ln(0 - x)", ["x"], random.Random(1)) is True)
     print("problems", failed)
     return 1 if failed else 0
+
+
+def _refused(call) -> bool:
+    try:
+        call()
+    except ValueError:
+        return True
+    return False
+
+
+def describe(quantity: Quantity) -> str:
+    parts = [f"{base}^{exp}" for base, exp in zip(BASES, quantity.dims) if exp != 0]
+    return " ".join(parts) or "dimensionless"
+
+
+def listunits() -> None:
+    print("unit | dimensions | scale to SI")
+    for name in sorted(UNITS):
+        print(f"{name} | {describe(UNITS[name])} | {UNITS[name].scale:g}")
 
 
 def report(result: dict) -> None:
@@ -536,7 +611,7 @@ def report(result: dict) -> None:
         print(f"{kind} | {count} | {hits} | {rate} | {equivalent}")
         total += count
         detected += hits
-    print(f"overall | {total} | {detected} | {detected / total:.2f}")
+    print(f"overall | {total} | {detected} | {detected / total:.2f}" if total else "overall | 0 | 0 | n/a")
     print("provenance | mutants | detected | rate")
     for name, (count, hits, _) in sorted(result["groups"].items()):
         print(f"{name} | {count} | {hits} | {hits / count:.2f}")
@@ -548,6 +623,7 @@ def main(argv: Optional[list] = None) -> int:
     parser = argparse.ArgumentParser(description="Dimension and unit-scale checker.")
     parser.add_argument("--selftest", action="store_true")
     parser.add_argument("--benchmark", action="store_true")
+    parser.add_argument("--units", action="store_true")
     parser.add_argument("--corpus", default=str(DEFAULTCORPUS))
     parser.add_argument("--expr")
     parser.add_argument("--var", action="append", default=[], help="name=unit")
@@ -556,11 +632,16 @@ def main(argv: Optional[list] = None) -> int:
     try:
         if args.selftest:
             return selftest()
+        if args.units:
+            listunits()
+            return 0
         if args.benchmark:
             result = benchmark(loadcorpus(Path(args.corpus)))
             report(result)
             return 1 if result["flagged"] else 0
         if args.expr:
+            if any("=" not in item for item in args.var):
+                raise UnitError("each --var must look like name=unit")
             variables = dict(item.split("=", 1) for item in args.var)
             issues, _ = check(args.expr, variables, args.result)
             for code, message in issues:
