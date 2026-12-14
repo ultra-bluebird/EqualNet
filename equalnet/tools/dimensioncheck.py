@@ -7,12 +7,16 @@ as bare_literal, because project code often keeps units only in a variable name.
 any unit. It cannot catch an error that keeps the dimensions and scale intact, such as a wrong constant or
 a swapped plus and minus. Offset units such as degrees Celsius are not supported.
 
+Corpus expressions are untrusted input. Before any number is computed, each expression must pass a
+whitelist of syntax nodes (numbers, names, + - * / **, comparisons and the listed functions) and a length
+limit. Numbers are then computed by a small evaluator that never calls eval, exec or compile.
+
 Usage:
   python dimensioncheck.py --selftest
   python dimensioncheck.py --benchmark [--corpus PATH]
   python dimensioncheck.py --expr "ln(10)/k" --var k=1/day --result day
 Exit codes: 0 success, 1 a self-test failed, the expression has issues or a corpus formula is flagged,
-2 malformed input.
+2 malformed or refused input.
 """
 import argparse
 import ast
@@ -23,6 +27,7 @@ import re
 import sys
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
@@ -32,10 +37,12 @@ BASES = ("m", "kg", "s", "A", "K", "mol", "cd", "person", "co2e")
 ZERO = tuple(Fraction(0) for _ in BASES)
 SEED = 20261213
 DEFAULTCORPUS = Path(__file__).resolve().parent.parent / "examples" / "formulacorpus.yaml"
+MAXEXPR = 500
+MAXNODES = 200
 
 
 class UnitError(ValueError):
-    """Raised for an unknown or malformed unit."""
+    """Raised for an unknown, malformed or refused unit or expression."""
 
 
 @dataclass(frozen=True)
@@ -70,6 +77,14 @@ ALTERNATES = {
 POOL = ("s", "m", "kg", "mol", "K")
 FUNCS = {"ln": math.log, "log10": math.log10, "exp": math.exp, "sqrt": math.sqrt, "abs": abs, "min": min, "max": max}
 
+SAFENODES = (
+    ast.Expression, ast.Constant, ast.Name, ast.Load, ast.UnaryOp, ast.USub, ast.UAdd,
+    ast.BinOp, ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow, ast.Call,
+    ast.Compare, ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.Eq, ast.NotEq,
+)
+COMPARES = {ast.Lt: lambda a, b: a < b, ast.LtE: lambda a, b: a <= b, ast.Gt: lambda a, b: a > b,
+            ast.GtE: lambda a, b: a >= b, ast.Eq: lambda a, b: a == b, ast.NotEq: lambda a, b: a != b}
+
 
 def close(a: float, b: float) -> bool:
     return math.isclose(a, b, rel_tol=1e-9)
@@ -85,6 +100,69 @@ def div(a: Quantity, b: Quantity) -> Quantity:
 
 def power(a: Quantity, p: Fraction) -> Quantity:
     return Quantity(tuple(x * p for x in a.dims), a.scale ** float(p))
+
+
+@lru_cache(maxsize=2048)
+def safetree(expr: str) -> ast.Expression:
+    if not isinstance(expr, str) or not expr.strip() or len(expr) > MAXEXPR:
+        raise UnitError(f"an expression must be text of 1 to {MAXEXPR} characters")
+    try:
+        tree = ast.parse(expr, mode="eval")
+    except (SyntaxError, ValueError, RecursionError, MemoryError) as err:
+        raise UnitError(f"cannot read expression {expr!r}") from err
+    count = 0
+    for node in ast.walk(tree):
+        count += 1
+        if count > MAXNODES:
+            raise UnitError(f"expression has more than {MAXNODES} parts")
+        if not isinstance(node, SAFENODES):
+            raise UnitError(f"expression uses {type(node).__name__}, which is not allowed")
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
+                raise UnitError("only plain numbers are allowed as constants")
+        elif isinstance(node, ast.Call):
+            if not isinstance(node.func, ast.Name) or node.func.id not in FUNCS or node.keywords or not 1 <= len(node.args) <= 4:
+                raise UnitError("only the listed functions with 1 to 4 plain arguments are allowed")
+        elif isinstance(node, ast.Compare) and len(node.ops) != 1:
+            raise UnitError("chained comparisons are not allowed")
+    return tree
+
+
+def numeric(expr: str, values: dict):
+    tree = safetree(expr)
+
+    def walk(node: ast.AST):
+        if isinstance(node, ast.Expression):
+            return walk(node.body)
+        if isinstance(node, ast.Constant):
+            return float(node.value)
+        if isinstance(node, ast.Name):
+            return values[node.id]
+        if isinstance(node, ast.UnaryOp):
+            inner = walk(node.operand)
+            return -inner if isinstance(node.op, ast.USub) else inner
+        if isinstance(node, ast.BinOp):
+            left, right = walk(node.left), walk(node.right)
+            if isinstance(node.op, ast.Add):
+                return left + right
+            if isinstance(node.op, ast.Sub):
+                return left - right
+            if isinstance(node.op, ast.Mult):
+                return left * right
+            if isinstance(node.op, ast.Div):
+                return left / right
+            return left ** right
+        if isinstance(node, ast.Call):
+            return FUNCS[node.func.id](*[walk(arg) for arg in node.args])
+        return COMPARES[type(node.ops[0])](walk(node.left), walk(node.comparators[0]))
+
+    try:
+        result = walk(tree)
+    except (ArithmeticError, KeyError, TypeError, RecursionError) as err:
+        raise ValueError(f"cannot evaluate {expr!r}: {type(err).__name__}") from err
+    if isinstance(result, complex):
+        raise ValueError(f"cannot evaluate {expr!r}: the result is complex")
+    return result
 
 
 def literalvalue(node: ast.AST) -> Optional[Fraction]:
@@ -192,9 +270,11 @@ class Evaluator:
 
 
 def parseunit(text: str) -> Quantity:
+    if not isinstance(text, str) or len(text) > MAXEXPR:
+        raise UnitError("a unit must be text of at most 500 characters")
     try:
         tree = ast.parse(text.replace("^", "**"), mode="eval")
-    except SyntaxError as err:
+    except (SyntaxError, ValueError, RecursionError, MemoryError) as err:
         raise UnitError(f"cannot read unit {text!r}") from err
     ev = Evaluator()
     result = ev.quantity(tree.body, UNITS)
@@ -204,10 +284,12 @@ def parseunit(text: str) -> Quantity:
 
 
 def check(expr: str, variables: dict, result: str) -> tuple:
+    if not isinstance(expr, str) or len(expr) > MAXEXPR:
+        raise UnitError(f"an expression must be text of at most {MAXEXPR} characters")
     env = {name: parseunit(text) for name, text in variables.items()}
     try:
         tree = ast.parse(expr.replace("^", "**"), mode="eval")
-    except SyntaxError as err:
+    except (SyntaxError, ValueError, RecursionError, MemoryError) as err:
         raise UnitError(f"cannot read expression {expr!r}") from err
     ev = Evaluator()
     got = ev.quantity(tree.body, env)
@@ -224,10 +306,23 @@ def loadcorpus(path: Path) -> list:
         formulas = yaml.safe_load(path.read_text(encoding="utf-8"))["formulas"]
     except (OSError, yaml.YAMLError, KeyError, TypeError) as err:
         raise UnitError(f"cannot read the corpus {path}: {err}") from err
+    if not isinstance(formulas, list):
+        raise UnitError("the corpus formulas must be a list")
     needed = {"formulaid", "expr", "vars", "result", "provenance", "source"}
     for formula in formulas:
+        if not isinstance(formula, dict):
+            raise UnitError("every corpus formula must be a mapping")
         if not needed <= set(formula):
             raise UnitError(f"formula {formula.get('formulaid')} lacks {sorted(needed - set(formula))}")
+        label = formula["formulaid"]
+        if not isinstance(formula["vars"], dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in formula["vars"].items()):
+            raise UnitError(f"formula {label}: vars must map names to unit text")
+        if not isinstance(formula["result"], str) or not isinstance(formula["provenance"], str):
+            raise UnitError(f"formula {label}: result and provenance must be text")
+        try:
+            safetree(formula["expr"])
+        except UnitError as err:
+            raise UnitError(f"formula {label} is refused: {err}") from err
     return formulas
 
 
@@ -299,17 +394,13 @@ def declarationmutants(formula: dict):
         yield kind, formula["expr"], {**formula["vars"], name: text}
 
 
-def numeric(expr: str, values: dict):
-    return eval(compile(expr, "<formula>", "eval"), {"__builtins__": {}}, {**FUNCS, **values})
-
-
 def changesbehaviour(original: str, mutated: str, names: list, rng: random.Random) -> bool:
     for _ in range(6):
         values = {name: rng.uniform(0.5, 3.0) for name in names}
         before = numeric(original, values)
         try:
             after = numeric(mutated, values)
-        except (ValueError, ZeroDivisionError, OverflowError):
+        except ValueError:
             return True
         if not close(before, after):
             return True
@@ -375,6 +466,28 @@ SELFTESTS = [
     ("old - sev*dk/scale", {"old": "ppm", "sev": "ppm", "dk": "ppm", "scale": "ppm"}, "ppm", set()),
     ("old - sev*dk", {"old": "ppm", "sev": "ppm", "dk": "ppm"}, "ppm", {"add_scale"}),
 ]
+HOSTILE = [
+    "().__class__",
+    "__import__('os').system('x')",
+    "[x for x in y]",
+    "x.real",
+    "(lambda: 1)()",
+    "x if y else z",
+    "'text'",
+    "1j",
+    "True",
+    "ln(x, key=1)",
+    "open(x)",
+    "a < b < c",
+    "x // y",
+    "a" * 600,
+]
+NUMERIC = [
+    ("x + 1", {"x": 2.0}, 3.0),
+    ("max(x, 5) - min(x, 1)", {"x": 2.0}, 4.0),
+    ("x < 3", {"x": 2.0}, True),
+]
+NUMERICFAIL = ["x / 0", "9 ** 9 ** 9 ** 9", "(0 - 8) ** 0.5", "unknown + 1"]
 
 
 def selftest() -> int:
@@ -390,6 +503,25 @@ def selftest() -> int:
         print("FAIL unknown unit was accepted")
     except UnitError:
         print("pass unknown unit refused")
+    for expr in HOSTILE:
+        try:
+            safetree(expr)
+            failed += 1
+            print(f"FAIL hostile expression was accepted: {expr[:40]!r}")
+        except UnitError:
+            print(f"pass hostile expression refused: {expr[:40]!r}")
+    for expr, values, expected in NUMERIC:
+        got = numeric(expr, values)
+        ok = got == expected
+        failed += not ok
+        print(("pass " if ok else "FAIL ") + f"numeric {expr!r} expected {expected} got {got}")
+    for expr in NUMERICFAIL:
+        try:
+            numeric(expr, {"x": 1.0})
+            failed += 1
+            print(f"FAIL numeric {expr!r} should have been refused")
+        except ValueError:
+            print(f"pass numeric {expr!r} refused")
     print("problems", failed)
     return 1 if failed else 0
 
