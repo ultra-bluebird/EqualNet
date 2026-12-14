@@ -1,8 +1,10 @@
 """Advisory checks: read-only, never fails the build and takes no external action.
 
 It runs a fixed list of local checks, audits the workflow files for unsafe patterns, and replays the
-teaching lessons. Before a lesson is replayed, the corpus checks must accept it: its structure, paths
-and command have to pass the allowlist in corpuscheck.py, and a refused lesson is reported but not run.
+teaching lessons. Before a lesson is replayed, the corpus checks must accept it, and a refused lesson is
+reported but not run. A replayed lesson must return the exact exit code it expects: expectedexit when
+given, otherwise 0 for pass and 1 for fail. Exit code 2 (malformed input) and any crash with a traceback
+therefore never count as an expected failure.
 Results are printed as a Markdown table and, when a summary file is given or the
 environment names one, appended there. A tool that is not installed is reported as skipped.
 
@@ -36,6 +38,7 @@ CHECKS = [
 TIMEOUT = 120
 PINNED = re.compile(r"@[0-9a-f]{40}$")
 READ_ONLY = ("read", "none")
+CRASH = ("Traceback (most recent call last)", "stack traceback:")
 
 GOOD = """name: t
 on:
@@ -126,19 +129,34 @@ def auditselftest() -> int:
     return 1 if failed else 0
 
 
-def runcommand(root: Path, argv: list) -> tuple:
+def execute(root: Path, argv: list) -> tuple:
+    """Run one command. Returns (exit code or None, status, detail).
+
+    Status is pass for exit 0, fail for exit 1, other for any further exit code, crashed when the output
+    shows a traceback, and skipped or error when the command could not run.
+    """
     program = argv[0]
     if program == "python":
         argv = [sys.executable] + argv[1:]
     elif shutil.which(program) is None:
-        return "skipped", f"{program} is not installed"
+        return None, "skipped", f"{program} is not installed"
     try:
         done = subprocess.run(argv, cwd=root, capture_output=True, text=True, timeout=TIMEOUT, check=False)
     except (OSError, subprocess.TimeoutExpired) as err:
-        return "error", str(err)
+        return None, "error", str(err)[:200]
+    code = done.returncode
+    if any(marker in done.stderr for marker in CRASH):
+        lines = done.stderr.strip().splitlines()
+        return code, "crashed", f"exit {code}; crashed with a traceback; last line: {lines[-1][:200] if lines else ''}"
     lines = done.stdout.strip().splitlines()
-    tail = lines[-1] if lines else ""
-    return ("pass" if done.returncode == 0 else "fail"), f"exit {done.returncode}; last line: {tail}"
+    tail = lines[-1][:200] if lines else ""
+    status = "pass" if code == 0 else "fail" if code == 1 else "other"
+    return code, status, f"exit {code}; last line: {tail}"
+
+
+def runcommand(root: Path, argv: list) -> tuple:
+    _, status, detail = execute(root, argv)
+    return {"crashed": "error", "other": "error"}.get(status, status), detail
 
 
 def lessonrows(root: Path) -> list:
@@ -153,11 +171,12 @@ def lessonrows(root: Path) -> list:
         if missing:
             rows.append((name, "fail", f"missing files {missing}"))
             continue
-        status, detail = runcommand(root, lesson["command"])
-        if status in ("skipped", "error"):
-            rows.append((name, status, detail))
-        else:
-            rows.append((name, "as expected" if status == lesson["expectedstatus"] else "differs", f"expected {lesson['expectedstatus']}, got {status}; {detail}"))
+        code, status, detail = execute(root, lesson["command"])
+        if code is None or status == "crashed":
+            rows.append((name, "error" if status == "crashed" else status, detail))
+            continue
+        want = lesson.get("expectedexit", 0 if lesson["expectedstatus"] == "pass" else 1)
+        rows.append((name, "as expected" if code == want else "differs", f"expected exit {want}; {detail}"))
     return rows
 
 
