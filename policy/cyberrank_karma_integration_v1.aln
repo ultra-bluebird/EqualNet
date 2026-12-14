@@ -1,0 +1,31 @@
+shard cyberrank_karma_integration_v1 {
+  status = "design_proposal";
+  claim_label = "project_position_definition";
+  inherits = [ "karma_cyberjudgement_definition_v1", "CYBERRANK-INTEGRATION-FLOOR" ];
+  default = deny;
+
+  state = { tier = "nat_unbounded", level = "nat" };
+
+  step = {
+    requires = [ "host_request", "compliance_met", "local_authority_observation_recorded",
+                 "companion_decision_admit", "companion_requirement_met", "within_caps" ];
+    caps = { host_cap = UNRESOLVED, companion_cap = UNRESOLVED };   # host and companion declarations
+    on_failure = "hold";                                             # never demote
+  };
+
+  requirement_map = {
+    holder = "companion";
+    order = "strictly_increasing_in_tier";
+    values_in_shared_artifacts = "none";
+  };
+
+  invariants = [
+    "tier_never_decreases",
+    "level_never_decreases",
+    "failure_is_hold_never_reduction",
+    "no_bypass_of_companion_decision",
+    "no_bypass_of_host_or_companion_cap",
+    "continuity_evidence_never_an_input_to_reduction",
+    "karma_never_determines_tier"
+  ];
+}
