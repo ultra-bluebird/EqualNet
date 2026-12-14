@@ -1,0 +1,27 @@
+# policy/karma_noninterference_v1.aln
+# ALN-style pseudocode. No standard ALN grammar is implied.
+shard karma_noninterference_v1 {
+  status        = "design_proposal";
+  default       = deny;
+  authority     = "host_review";
+  revision      = 1;
+
+  namespace_deed = "karma.deed";
+  namespace_risk = "biokarma.risk";
+
+  # Paths that may hold or read the deed namespace (companion side), and
+  # paths that define it (this shard, the Karma definition, its lint, its spec).
+  companion_side_paths = [ "companion/" ];
+  definition_paths     = [ "policy/karma_noninterference_v1.aln",
+                           "policy/karma_cyberjudgement_definition_v1.aln",
+                           "policy/karma_cyberjudgement_definition_v1.lua",
+                           "spec/karma/Karma.md",
+                           "tools/karma/karma_noninterference_audit.py" ];
+
+  # Evidence requirement for the dynamic test.
+  min_mutations_per_function = 10000;   # unit: mutated input pairs per decision function
+                                        # scope: each function audited; rationale: evidence target set by the host's research plan;
+                                        # evidence: none yet; uncertainty: finite tests are not proof of noninterference
+  seed           = 20261214;
+  failure        = "block_promotion";
+}
