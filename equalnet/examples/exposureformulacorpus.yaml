@@ -1,0 +1,142 @@
+formulas:
+  - formulaid: uvirate
+    expr: "uvi*euvi"
+    vars: {uvi: "uvi", euvi: "W/m^2"}
+    result: "W/m^2"
+    provenance: standard
+    source: "WHO global solar UV index guide; one index is 25 mW per m2 of erythemally weighted irradiance"
+    original: "UV index times the irradiance one index stands for"
+    note: "The constant 0.025 W per m2 is declared as a variable with units because the checker cannot see its value"
+  - formulaid: dosefromrate
+    expr: "e*t"
+    vars: {e: "W/m^2", t: "s"}
+    result: "J/m^2"
+    provenance: standard
+    source: "standard definition"
+    original: "radiant exposure is irradiance times time"
+    note: "None"
+  - formulaid: timetocap
+    expr: "cap*cf/(uvi*euvi)"
+    vars: {cap: "mJ/cm^2", cf: "J/m^2/(mJ/cm^2)", uvi: "uvi", euvi: "W/m^2"}
+    result: "s"
+    provenance: thread
+    source: "this conversation, UV scale conversion"
+    original: "seconds to a dose cap at a given UV index on the standard scale"
+    note: "The factor cf is the declared conversion from mJ per cm2 to J per m2"
+  - formulaid: timetocapbare
+    expr: "cap/(uvi*euvi)"
+    vars: {cap: "mJ/cm^2", uvi: "uvi", euvi: "W/m^2"}
+    result: "s"
+    knownissues: [result_scale]
+    provenance: thread
+    source: "this conversation, UV scale conversion"
+    original: "the same time to a cap with no conversion factor declared"
+    note: "Known finding: mJ per cm2 is 10 J per m2, so the result is off by a factor of 10"
+  - formulaid: timetocapstated
+    expr: "cap*cf/(uvi*rstated)"
+    vars: {cap: "mJ/cm^2", cf: "J/cm^2/(mJ/cm^2)", uvi: "uvi", rstated: "J/cm^2/s"}
+    result: "s"
+    provenance: projectformula
+    source: "supplied UV guard scale, 0.02 per index, read as J per cm2 per second"
+    original: "seconds to a dose cap with the supplied per-index rate as stated"
+    note: "The stated unit is 8,000 times the standard scale, which is a wrong constant and not a unit mismatch, so the checker cannot see it"
+  - formulaid: timetocapstatedbare
+    expr: "cap/(uvi*rstated)"
+    vars: {cap: "mJ/cm^2", uvi: "uvi", rstated: "J/cm^2/s"}
+    result: "s"
+    knownissues: [result_scale]
+    provenance: projectformula
+    source: "supplied UV guard scale, 0.02 per index, read as J per cm2 per second"
+    original: "the same time to a cap with no conversion factor declared"
+    note: "Known finding: mJ per cm2 against J per cm2 is a factor of 1,000"
+  - formulaid: spectralscore
+    expr: "(h/href)**1.3"
+    vars: {h: "mJ/cm^2", href: "mJ/cm^2"}
+    result: "1"
+    provenance: projectformula
+    source: "supplied spectral action score figures, not held as a file"
+    original: "score as a power of effective dose over a reference dose"
+    note: "The exponent 1.3 is inferred from the two supplied scores, and the reference dose is a proposal"
+  - formulaid: spectralscoremixed
+    expr: "(h/href)**1.3"
+    vars: {h: "mJ/cm^2", href: "J/cm^2"}
+    result: "1"
+    knownissues: [result_scale]
+    provenance: projectformula
+    source: "supplied spectral action score figures, not held as a file"
+    original: "the same score with the dose and the reference dose in different units"
+    note: "Known finding: a power of a ratio with a unit scale is not unit-free, which is the supplied unit conflict"
+  - formulaid: effectivedose
+    expr: "wa*ha + wb*hb + wc*hc"
+    vars: {wa: "1", wb: "1", wc: "1", ha: "mJ/cm^2", hb: "mJ/cm^2", hc: "mJ/cm^2"}
+    result: "mJ/cm^2"
+    provenance: projectformula
+    source: "supplied spectral action score figures, not held as a file"
+    original: "effective dose as a weighted sum of the band doses"
+    note: "The band weights are unresolved; three bands shown"
+  - formulaid: effectivedosemixed
+    expr: "wa*ha + wb*hb + wc*hc"
+    vars: {wa: "1", wb: "1", wc: "1", ha: "mJ/cm^2", hb: "mJ/cm^2", hc: "J/cm^2"}
+    result: "mJ/cm^2"
+    knownissues: [add_scale]
+    provenance: projectformula
+    source: "supplied spectral action score figures, not held as a file"
+    original: "the same sum with one band dose in J per cm2"
+    note: "Known finding: terms of a sum differ in unit scale"
+  - formulaid: dailyexposure
+    expr: "n*ts"
+    vars: {n: "1", ts: "s"}
+    result: "s"
+    provenance: projectformula
+    source: "supplied UV guard configuration and shard"
+    original: "seconds per day is sessions per day times session length"
+    note: "None"
+  - formulaid: checkspersession
+    expr: "ts/ti"
+    vars: {ts: "s", ti: "s"}
+    result: "1"
+    provenance: projectformula
+    source: "supplied UV guard configuration and shard"
+    original: "re-evaluations per session is session length over the interval"
+    note: "None"
+  - formulaid: proteinenergy
+    expr: "m*e"
+    vars: {m: "g", e: "J/g"}
+    result: "J"
+    provenance: projectformula
+    source: "supplied protein token reading as grams"
+    original: "energy from a protein mass and an energy density"
+    note: "The supplied density is 2,500 J per gram, which is a constant the checker cannot see"
+  - formulaid: proteinwindow
+    expr: "m*e/w"
+    vars: {m: "g", e: "J/g", w: "J"}
+    result: "1"
+    provenance: projectformula
+    source: "supplied protein token reading as grams"
+    original: "protein energy as a multiple of the energy window"
+    note: "None"
+  - formulaid: tokenenergy
+    expr: "n*e"
+    vars: {n: "token", e: "J/token"}
+    result: "J"
+    provenance: projectformula
+    source: "supplied protein token reading as tokens"
+    original: "energy from a count of tokens and an energy per token"
+    note: "The token is a counted base dimension, so a count cannot be added to grams"
+  - formulaid: kcalenergy
+    expr: "x*jk"
+    vars: {x: "kcal", jk: "J/kcal"}
+    result: "J"
+    provenance: standard
+    source: "thermochemical calorie, 4184 J"
+    original: "energy in joules from kilocalories with the conversion declared"
+    note: "None"
+  - formulaid: kcalbare
+    expr: "x"
+    vars: {x: "kcal"}
+    result: "J"
+    knownissues: [result_scale]
+    provenance: standard
+    source: "thermochemical calorie, 4184 J"
+    original: "kilocalories reported as joules with no conversion"
+    note: "Known finding: a factor of 4184"
