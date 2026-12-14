@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CyberRank protection clause and definitions",
+  "description": "Design proposal. Private vocabulary only. No tier carries an access consequence, and no active lifetime value is recorded here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "clause", "vocabularyhedge", "accessconsequences", "tiers", "decisiontable", "activelifetime", "wordings"],
+  "properties": {
+    "status": {"const": "designproposal"},
+    "clause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "claimlabel"],
+      "properties": {
+        "text": {"type": "string", "minLength": 20, "maxLength": 1200},
+        "claimlabel": {"const": "designproposal"}
+      }
+    },
+    "vocabularyhedge": {"type": "string", "minLength": 20, "maxLength": 600},
+    "accessconsequences": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 10,
+      "items": {"enum": ["equalaccess", "ordinaryassistance", "privacy", "eligibility", "priority", "ranking", "publicregistry", "identitycredential", "automateddecision", "disclosurerequirement"]}
+    },
+    "tiers": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tier", "status", "meaning", "baselineprotections", "accessconsequence", "disclosurerequired"],
+        "properties": {
+          "tier": {"enum": ["tierone", "tiertwo", "tierthree", "tierfour", "tierfive"]},
+          "status": {"enum": ["stakeholder", "augmentedcitizen", "cyborg"]},
+          "scheme": {"enum": ["addendum", "framework", "selfdescription", "integrationholder"]},
+          "meaning": {"type": "string", "minLength": 10, "maxLength": 400},
+          "baselineprotections": {"const": "full"},
+          "accessconsequence": {"const": "none"},
+          "disclosurerequired": {"const": false},
+          "comparableacrossschemes": {"const": false},
+          "agreementinactivation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["authoredby", "projectenforced", "effectonprotections", "effectonordinaryassistance", "continuityimpact"],
+            "properties": {
+              "authoredby": {"const": "agreementpartners"},
+              "projectenforced": {"const": false},
+              "effectonprotections": {"const": "none"},
+              "effectonordinaryassistance": {"const": "none"},
+              "continuityimpact": {"const": "unresolved"}
+            }
+          }
+        },
+        "allOf": [
+          {"if": {"properties": {"tier": {"const": "tierfour"}}, "required": ["tier"]},
+           "then": {"required": ["scheme", "comparableacrossschemes"]},
+           "else": {"properties": {"scheme": false, "comparableacrossschemes": false}}},
+          {"if": {"properties": {"tier": {"enum": ["tierone", "tiertwo"]}}, "required": ["tier"]},
+           "then": {"required": ["agreementinactivation"]},
+           "else": {"properties": {"agreementinactivation": false}}}
+        ]
+      }
+    },
+    "decisiontable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tierone", "tiertwo", "tierthree", "tierfour", "tierfive"],
+      "patternProperties": {"^tier[a-z]+$": {"$ref": "#/$defs/row"}}
+    },
+    "activelifetime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agreement", "shape", "unit", "bounds", "valuesrecorded", "pause", "constant"],
+      "properties": {
+        "agreement": {"const": "hostcontrolled"},
+        "shape": {"const": "interval"},
+        "unit": {"const": "unset"},
+        "bounds": {"const": "unset"},
+        "valuesrecorded": {"const": false},
+        "pause": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hostcontrolled", "endsagreement", "removesprotections", "changestier"],
+          "properties": {
+            "hostcontrolled": {"const": true},
+            "endsagreement": {"const": false},
+            "removesprotections": {"const": false},
+            "changestier": {"const": false}
+          }
+        },
+        "constant": {"type": "string", "minLength": 20, "maxLength": 400}
+      }
+    },
+    "wordings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["wordingid", "question", "proposal", "status", "claimlabel"],
+        "properties": {
+          "wordingid": {"type": "string", "pattern": "^[a-z]+$"},
+          "question": {"type": "string", "minLength": 10, "maxLength": 400},
+          "proposal": {"type": "string", "minLength": 10, "maxLength": 600},
+          "status": {"enum": ["open", "chosen"]},
+          "claimlabel": {"const": "designproposal"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["equalaccess", "ordinaryassistance", "privacy", "eligibility", "priority", "ranking", "publicregistry", "identitycredential", "automateddecision", "disclosurerequirement"],
+      "properties": {
+        "equalaccess": {"const": "none"},
+        "ordinaryassistance": {"const": "none"},
+        "privacy": {"const": "none"},
+        "eligibility": {"const": "none"},
+        "priority": {"const": "none"},
+        "ranking": {"const": "none"},
+        "publicregistry": {"const": "none"},
+        "identitycredential": {"const": "none"},
+        "automateddecision": {"const": "none"},
+        "disclosurerequirement": {"const": "none"}
+      }
+    }
+  }
+}
