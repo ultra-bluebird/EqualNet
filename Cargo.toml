@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["equalnet/rust/riskclaims", "equalnet/rust/commitlog", "equalnet/fixtures/wastepolicy",
-"crates/archive-integrity"]
+"crates/archive-integrity", "crates/load-equivalence"]
 
 [workspace.dependencies]
 serde_json = "=1.0.120"
