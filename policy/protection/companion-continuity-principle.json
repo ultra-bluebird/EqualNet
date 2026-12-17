@@ -1,0 +1,29 @@
+{
+  "id": "companion-continuity-principle",
+  "revision": "r2",
+  "status": "proposed",
+  "basis": "stakeholder_direction",
+  "principles": [
+    {
+      "id": "P-CONT-1",
+      "text": "Psychological-continuity is absolute while the stakeholder participates peacefully and avoids weaponized behavior.",
+      "scope": "all_devices_all_platforms_all_versions"
+    },
+    {
+      "id": "P-CONT-2",
+      "text": "The companion handles continuity across every device and machine the stakeholder uses; the burden of device-by-device protection never falls on the stakeholder.",
+      "scope": "companion_side"
+    },
+    {
+      "id": "P-CONT-3",
+      "text": "The workspace consumes only stamped records and host-consented pass-through and requires no companion internals.",
+      "scope": "workspace_side"
+    },
+    {
+      "id": "P-CONT-4",
+      "text": "Stop, pause, veto, isolate, exit and recovery are never gated by any threshold, device or platform.",
+      "scope": "all"
+    }
+  ],
+  "failureBehavior": "deny_automation_never_recovery"
+}
