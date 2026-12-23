@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Typed field table for data contract v2.0.0. The ALN grammar is not in the project files that were searched, so no ALN
+# syntax is written here; this table carries every attribute an ALN declaration needs, field by field, for transcription.
+contract: {name: cyboquatics_observation_record, version: "2.0.0", claim_tier_cap: A, actuates: false}
+defaults:
+  retention: declared_by_adopter        # no retention period is assumed
+  access_equivalence: "ordinary assistance never depends on supplying or declining any optional field"
+  action_approval: not_granted          # a record authorizes no action
+  review: material_change_review_required
+fields:
+  - {name: contract_version, type: const_string, required: true, data_class: host-released, purpose: format_identification, scope: all_records, accountability: schema_maintainer}
+  - {name: record_id, type: opaque_id_8_to_64, required: true, data_class: host-released, purpose: de_duplication_and_commitment, scope: single_record, accountability: feed_operator}
+  - {name: feed_id, type: opaque_id_2_to_64, required: true, data_class: host-released, purpose: provenance, scope: feed, accountability: feed_operator}
+  - {name: fleet_unit_id, type: pseudonymous_id_3_to_64, required: true, data_class: primitives-only, purpose: unit_level_fault_isolation, scope: fleet, accountability: feed_operator, prohibited: [person_identifier, address, coordinates]}
+  - {name: observed_at, type: timestamp_with_offset, required: true, data_class: bounded-telemetry, purpose: time_alignment, scope: single_record, accountability: feed_operator, rule: offset_required}
+  - {name: received_at, type: timestamp_with_offset, required: false, data_class: bounded-telemetry, purpose: latency_audit, scope: single_record, accountability: feed_operator, rule: not_before_observed_at}
+  - {name: timezone_source, type: "enum[device_offset, declared_by_operator, assumed]", required: true, data_class: host-released, purpose: timing_provenance, scope: single_record, accountability: feed_operator}
+  - {name: timezone_note, type: text, required_if: "timezone_source == assumed", data_class: host-released, purpose: record_the_assumption, scope: single_record, accountability: feed_operator}
+  - {name: evidence_state, type: enum_declared_by_project, required: true, data_class: host-released, purpose: claim_scope, scope: single_record, accountability: evidence_reviewer}
+  - {name: claim_tier, type: const_string_A, required: true, data_class: host-released, purpose: claim_cap_until_calibration, scope: single_record, accountability: evidence_reviewer}
+  - {name: qa_method_version, type: text, required: true, data_class: host-released, purpose: reproducible_qa, scope: single_record, accountability: qa_owner}
+  - {name: commitment_sha256, type: hex_sha256, required: false, data_class: host-released, purpose: link_to_evidence_bundle_v2, scope: single_record, accountability: feed_operator}
+  - {name: measurements, type: list_of_measurement_min_1, required: true, data_class: bounded-telemetry, purpose: observation, scope: single_record, accountability: feed_operator,
+     element: {variable: text, value: "number_or_null (null exactly when missing)", unit: text, qa_flags: "list_of_enum_min_1", method_id: text_optional}}
+  - {name: twin_disagreement, type: object, required: false, data_class: bounded-telemetry, purpose: model_versus_reality_hold, scope: single_record, accountability: twin_owner,
+     element: {twin_model_id: text, twin_model_version: text, statistic: "enum[window_mean_z, ewma, cusum, normalised_innovation_squared]", window_samples: "int>=1", value: number, threshold_reference: "text (required when hold)", hold_state: "enum[allow, hold, unresolved]", sigma_basis: "enum[declared, estimated]"}}
+  - {name: ai_forcing, type: list_of_object, required: false, data_class: host-released, purpose: provenance_of_modelled_inputs, scope: single_record, accountability: forcing_provider_record,
+     element: {forcing_id: text, model_name: text, model_version: text, run_id: text, initialised_at: timestamp_with_offset, lead_time_hours: "number>=0", is_ai_generated: boolean, evidence_state: enum_declared_by_project, validation_record_id: "text_or_null", licence_id: text_optional, commitment_sha256: hex_sha256},
+     rule: "AI-generated forcing never carries the measured state; unvalidated AI forcing caps the record below the measured state"}
+  - {name: biological_endpoints, type: list_of_object, required: false, data_class: restricted-review, purpose: ecological_endpoint, scope: single_record, accountability: laboratory_of_record,
+     element: {endpoint_type: "enum[edna, chlorophyll_a, biomass, eps, taxon_count, geosmin, mib, other]", analyte_or_taxon: text, matrix: "enum[water, biofilm, sediment, tissue, air, other]", value: "number_or_null", unit: text, censored: boolean, detection_limit: "number_or_null", method_id: text, sample_id: opaque_id, replicate: "int>=1"},
+     rule: "a non-detect has value null and a positive detection_limit; it is never stored as zero"}

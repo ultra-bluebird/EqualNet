@@ -1,0 +1,1185 @@
+{
+ "ambiguity": [
+  {
+   "a": {
+    "fields": [
+     {
+      "name": "ab",
+      "type": "str",
+      "value": "c"
+     }
+    ]
+   },
+   "b": {
+    "fields": [
+     {
+      "name": "a",
+      "type": "str",
+      "value": "bc"
+     }
+    ]
+   },
+   "encoding_a": "000000010000000000000002616200000000000000020363",
+   "encoding_b": "000000010000000000000001610000000000000003036263",
+   "id": "split_names_vs_values",
+   "leaf_a": "789e21199a5cf5d7146490dfd5876c523af52f03e23936719f0615617f6e91b9",
+   "leaf_b": "6b7e2017b642c832bc2ac1f658a9e661a6e7f7e8f7207715d5567b91212c091b",
+   "must_differ": true
+  },
+  {
+   "a": {
+    "fields": [
+     {
+      "name": "a",
+      "type": "str",
+      "value": "1"
+     }
+    ]
+   },
+   "b": {
+    "fields": [
+     {
+      "name": "a",
+      "type": "int",
+      "value": "1"
+     }
+    ]
+   },
+   "encoding_a": "0000000100000000000000016100000000000000020331",
+   "encoding_b": "000000010000000000000001610000000000000009020000000000000001",
+   "id": "string_vs_int",
+   "leaf_a": "96b32a8a717852506ab52403d1ce6235efede743c10f378f580aeab7cfed7316",
+   "leaf_b": "e0036c98fa4914cd53b16b201940ea828864fa1731af0e7e9956cd90689a1e3b",
+   "must_differ": true
+  },
+  {
+   "a": {
+    "fields": [
+     {
+      "name": "a",
+      "type": "str",
+      "value": "x"
+     }
+    ]
+   },
+   "b": {
+    "fields": [
+     {
+      "name": "a",
+      "type": "bytes",
+      "value": "78"
+     }
+    ]
+   },
+   "encoding_a": "0000000100000000000000016100000000000000020378",
+   "encoding_b": "0000000100000000000000016100000000000000020478",
+   "id": "string_vs_bytes",
+   "leaf_a": "55adeb7b7a2e15dc286a92e4fa18c4f70d83857e778ce47763fc59b1ff71c644",
+   "leaf_b": "5593a1941ae9da456b119259acc5a2642ed01fe8fe74864fc1b5797732e8726c",
+   "must_differ": true
+  },
+  {
+   "a": {
+    "fields": [
+     {
+      "name": "x",
+      "type": "str",
+      "value": "a"
+     }
+    ]
+   },
+   "b": {
+    "fields": [
+     {
+      "name": "a",
+      "type": "str",
+      "value": "x"
+     }
+    ]
+   },
+   "encoding_a": "0000000100000000000000017800000000000000020361",
+   "encoding_b": "0000000100000000000000016100000000000000020378",
+   "id": "name_value_swap",
+   "leaf_a": "009b4814e491c43ed3861d8746f1b762254e60a9d05b9cde96f9fb00d8189b0c",
+   "leaf_b": "55adeb7b7a2e15dc286a92e4fa18c4f70d83857e778ce47763fc59b1ff71c644",
+   "must_differ": true
+  },
+  {
+   "a": {
+    "fields": [
+     {
+      "name": "a",
+      "type": "null",
+      "value": null
+     }
+    ]
+   },
+   "b": {
+    "fields": [
+     {
+      "name": "a",
+      "type": "str",
+      "value": ""
+     }
+    ]
+   },
+   "encoding_a": "00000001000000000000000161000000000000000100",
+   "encoding_b": "00000001000000000000000161000000000000000103",
+   "id": "null_vs_empty_string",
+   "leaf_a": "4ed97cfa889cc3feda2aadd65ee23e14f82c2364387de8c41f70c2096d098d6d",
+   "leaf_b": "ff9cd049926ddfa89bb129e2a3f3d9d4231b2769bf0f87eb61b6037c40302e2d",
+   "must_differ": true
+  },
+  {
+   "a": {
+    "fields": [
+     {
+      "name": "a",
+      "type": "bool",
+      "value": true
+     }
+    ]
+   },
+   "b": {
+    "fields": [
+     {
+      "name": "a",
+      "type": "int",
+      "value": "1"
+     }
+    ]
+   },
+   "encoding_a": "0000000100000000000000016100000000000000020101",
+   "encoding_b": "000000010000000000000001610000000000000009020000000000000001",
+   "id": "bool_vs_int",
+   "leaf_a": "3fc830ead3426253f9481ca6e18ed0e8e1b5c832c9e9d37a970c42fcd09bdb39",
+   "leaf_b": "e0036c98fa4914cd53b16b201940ea828864fa1731af0e7e9956cd90689a1e3b",
+   "must_differ": true
+  }
+ ],
+ "inclusion": [
+  {
+   "index": 0,
+   "leaf": "0dda9052e654341840dc7d29757a73651f8eff0143bf3a5248730100cb541721",
+   "path": [
+    "1a1b6d06a0b96128a47db5af615885655f99d447c1d33cd3a09c74611fdc0368",
+    "a9b79c53651bc1bb446bb6fd0f931a2d7a32eb86594d1bdd3d3af71e4efbe852",
+    "4c0d3040a65c3f1769ee66d07d2a472c5a256ab78943b43ce215f8169678463b"
+   ],
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24",
+   "size": 7,
+   "valid": true,
+   "vector": "V6_seven"
+  },
+  {
+   "index": 1,
+   "leaf": "1a1b6d06a0b96128a47db5af615885655f99d447c1d33cd3a09c74611fdc0368",
+   "path": [
+    "0dda9052e654341840dc7d29757a73651f8eff0143bf3a5248730100cb541721",
+    "a9b79c53651bc1bb446bb6fd0f931a2d7a32eb86594d1bdd3d3af71e4efbe852",
+    "4c0d3040a65c3f1769ee66d07d2a472c5a256ab78943b43ce215f8169678463b"
+   ],
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24",
+   "size": 7,
+   "valid": true,
+   "vector": "V6_seven"
+  },
+  {
+   "index": 2,
+   "leaf": "084ad538d3acb70467452b74fb35d08a386addf8781cff28447907efd5eb3b0a",
+   "path": [
+    "a04169d854d64707758dbf79f541376421891fcfb301c5f94e182bd6774b5735",
+    "50add67bfce5e89a2df9be0f9487a83b182badf74e6397b6e24e981ce9ef9a38",
+    "4c0d3040a65c3f1769ee66d07d2a472c5a256ab78943b43ce215f8169678463b"
+   ],
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24",
+   "size": 7,
+   "valid": true,
+   "vector": "V6_seven"
+  },
+  {
+   "index": 3,
+   "leaf": "a04169d854d64707758dbf79f541376421891fcfb301c5f94e182bd6774b5735",
+   "path": [
+    "084ad538d3acb70467452b74fb35d08a386addf8781cff28447907efd5eb3b0a",
+    "50add67bfce5e89a2df9be0f9487a83b182badf74e6397b6e24e981ce9ef9a38",
+    "4c0d3040a65c3f1769ee66d07d2a472c5a256ab78943b43ce215f8169678463b"
+   ],
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24",
+   "size": 7,
+   "valid": true,
+   "vector": "V6_seven"
+  },
+  {
+   "index": 4,
+   "leaf": "28409178443a680f849593df8f7e8092b415179fb0c882cf58a7b5a7c9e94119",
+   "path": [
+    "4d87acb88c27834a891fc4b4ecfc7dfbe82c308def1e8b70f3f4108020009a6d",
+    "db93f3e22addb21314b915675828af3094a7eeee9250be3149479a7a2993b0e9",
+    "cd06a1984ba5c1700e5a0ca2d4fdafd465e0656d10f47eb044802165e7fcc83d"
+   ],
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24",
+   "size": 7,
+   "valid": true,
+   "vector": "V6_seven"
+  },
+  {
+   "index": 5,
+   "leaf": "4d87acb88c27834a891fc4b4ecfc7dfbe82c308def1e8b70f3f4108020009a6d",
+   "path": [
+    "28409178443a680f849593df8f7e8092b415179fb0c882cf58a7b5a7c9e94119",
+    "db93f3e22addb21314b915675828af3094a7eeee9250be3149479a7a2993b0e9",
+    "cd06a1984ba5c1700e5a0ca2d4fdafd465e0656d10f47eb044802165e7fcc83d"
+   ],
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24",
+   "size": 7,
+   "valid": true,
+   "vector": "V6_seven"
+  },
+  {
+   "index": 6,
+   "leaf": "db93f3e22addb21314b915675828af3094a7eeee9250be3149479a7a2993b0e9",
+   "path": [
+    "2b141204e7fb6013db1533b30d25b843019bc46d2e7b89b7cccc3ff007145190",
+    "cd06a1984ba5c1700e5a0ca2d4fdafd465e0656d10f47eb044802165e7fcc83d"
+   ],
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24",
+   "size": 7,
+   "valid": true,
+   "vector": "V6_seven"
+  },
+  {
+   "index": 4,
+   "leaf": "a04169d854d64707758dbf79f541376421891fcfb301c5f94e182bd6774b5735",
+   "path": [
+    "084ad538d3acb70467452b74fb35d08a386addf8781cff28447907efd5eb3b0a",
+    "50add67bfce5e89a2df9be0f9487a83b182badf74e6397b6e24e981ce9ef9a38",
+    "4c0d3040a65c3f1769ee66d07d2a472c5a256ab78943b43ce215f8169678463b"
+   ],
+   "reason": "wrong_index",
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24",
+   "size": 7,
+   "valid": false,
+   "vector": "V6_seven"
+  },
+  {
+   "index": 3,
+   "leaf": "28409178443a680f849593df8f7e8092b415179fb0c882cf58a7b5a7c9e94119",
+   "path": [
+    "084ad538d3acb70467452b74fb35d08a386addf8781cff28447907efd5eb3b0a",
+    "50add67bfce5e89a2df9be0f9487a83b182badf74e6397b6e24e981ce9ef9a38",
+    "4c0d3040a65c3f1769ee66d07d2a472c5a256ab78943b43ce215f8169678463b"
+   ],
+   "reason": "wrong_leaf",
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24",
+   "size": 7,
+   "valid": false,
+   "vector": "V6_seven"
+  },
+  {
+   "index": 3,
+   "leaf": "a04169d854d64707758dbf79f541376421891fcfb301c5f94e182bd6774b5735",
+   "path": [
+    "084ad538d3acb70467452b74fb35d08a386addf8781cff28447907efd5eb3b0a",
+    "50add67bfce5e89a2df9be0f9487a83b182badf74e6397b6e24e981ce9ef9a38"
+   ],
+   "reason": "truncated_path",
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24",
+   "size": 7,
+   "valid": false,
+   "vector": "V6_seven"
+  },
+  {
+   "index": 3,
+   "leaf": "a04169d854d64707758dbf79f541376421891fcfb301c5f94e182bd6774b5735",
+   "path": [
+    "084ad538d3acb70467452b74fb35d08a386addf8781cff28447907efd5eb3b0a",
+    "50add67bfce5e89a2df9be0f9487a83b182badf74e6397b6e24e981ce9ef9a38",
+    "4c0d3040a65c3f1769ee66d07d2a472c5a256ab78943b43ce215f8169678463b",
+    "084ad538d3acb70467452b74fb35d08a386addf8781cff28447907efd5eb3b0a"
+   ],
+   "reason": "extended_path",
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24",
+   "size": 7,
+   "valid": false,
+   "vector": "V6_seven"
+  },
+  {
+   "index": 3,
+   "leaf": "a04169d854d64707758dbf79f541376421891fcfb301c5f94e182bd6774b5735",
+   "path": [
+    "094ad538d3acb70467452b74fb35d08a386addf8781cff28447907efd5eb3b0a",
+    "50add67bfce5e89a2df9be0f9487a83b182badf74e6397b6e24e981ce9ef9a38",
+    "4c0d3040a65c3f1769ee66d07d2a472c5a256ab78943b43ce215f8169678463b"
+   ],
+   "reason": "flipped_path_bit",
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24",
+   "size": 7,
+   "valid": false,
+   "vector": "V6_seven"
+  }
+ ],
+ "spec": "evidence-bundle-v2",
+ "tamper": [
+  {
+   "base": "V3_three_mixed",
+   "commitment": "4bafffac71089f7ddacb39d0738d568d32cf8cb5042c4d043b58107c7e07557d",
+   "commitment_differs_from_base": true,
+   "id": "change_value",
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "qa",
+       "type": "str",
+       "value": "ok"
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": "43"
+      },
+      {
+       "name": "ts",
+       "type": "str",
+       "value": "2026-12-23T12:00:00-07:00"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "flag",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "note",
+       "type": "null",
+       "value": null
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "blob",
+       "type": "bytes",
+       "value": "00ff10"
+      }
+     ]
+    }
+   ],
+   "root": "09fe4e17181911ea0e77f03a5cc9b16b1d607d9828ef8aa7fd96bbb6f6332c97",
+   "root_differs_from_base": true
+  },
+  {
+   "base": "V3_three_mixed",
+   "commitment": "dc70e4151e2826626f9176445b3ac18b88c619e988014fb5e73a5377c2377dd4",
+   "commitment_differs_from_base": true,
+   "id": "reorder_records",
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "flag",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "note",
+       "type": "null",
+       "value": null
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "qa",
+       "type": "str",
+       "value": "ok"
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": "42"
+      },
+      {
+       "name": "ts",
+       "type": "str",
+       "value": "2026-12-23T12:00:00-07:00"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "blob",
+       "type": "bytes",
+       "value": "00ff10"
+      }
+     ]
+    }
+   ],
+   "root": "bf24c8531ce80c9cdb18846bb58396793ce6952e6b3642cfd94486b4ba675b76",
+   "root_differs_from_base": true
+  },
+  {
+   "base": "V3_three_mixed",
+   "commitment": "30117776039295c15a83faca37fa44fb00f33fb8318c9d679674afd7574f5f04",
+   "commitment_differs_from_base": true,
+   "id": "drop_last",
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "qa",
+       "type": "str",
+       "value": "ok"
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": "42"
+      },
+      {
+       "name": "ts",
+       "type": "str",
+       "value": "2026-12-23T12:00:00-07:00"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "flag",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "note",
+       "type": "null",
+       "value": null
+      }
+     ]
+    }
+   ],
+   "root": "a84dc5ea8e5e0c5a2d59b0080609cf3d55136a1bb666a74e0d4218e8fda015ce",
+   "root_differs_from_base": true
+  },
+  {
+   "base": "V3_three_mixed",
+   "commitment": "1cfa7c9cae54c81876a5273cafb5fdf0a3a440967a91db30b55165035a6b0c35",
+   "commitment_differs_from_base": true,
+   "id": "duplicate_last",
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "qa",
+       "type": "str",
+       "value": "ok"
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": "42"
+      },
+      {
+       "name": "ts",
+       "type": "str",
+       "value": "2026-12-23T12:00:00-07:00"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "flag",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "note",
+       "type": "null",
+       "value": null
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "blob",
+       "type": "bytes",
+       "value": "00ff10"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "blob",
+       "type": "bytes",
+       "value": "00ff10"
+      }
+     ]
+    }
+   ],
+   "root": "c9cba7bc4b143d2792ca71546fe9516a28024cd331c9dde1915c6d3b636ee92b",
+   "root_differs_from_base": true
+  },
+  {
+   "base": "V3_three_mixed",
+   "commitment": "42059757e58961e181a51a2280b77d002ae8418e047875eaed4cf979cad9e0cb",
+   "commitment_differs_from_base": true,
+   "id": "append_empty_record",
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "qa",
+       "type": "str",
+       "value": "ok"
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": "42"
+      },
+      {
+       "name": "ts",
+       "type": "str",
+       "value": "2026-12-23T12:00:00-07:00"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "flag",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "note",
+       "type": "null",
+       "value": null
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "blob",
+       "type": "bytes",
+       "value": "00ff10"
+      }
+     ]
+    },
+    {
+     "fields": []
+    }
+   ],
+   "root": "66ab8428b696a7e8d7a7da1b330c2847be8eaec6f7a8faf556c274d6264ad8df",
+   "root_differs_from_base": true
+  },
+  {
+   "base": "V3_three_mixed",
+   "commitment": "201b96ed3b7fc603ff1b4a1d792ebbc4365ff2eca148ffb12a019080d21fc1ff",
+   "commitment_differs_from_base": true,
+   "id": "type_change_same_payload",
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "qa",
+       "type": "bytes",
+       "value": "6f6b"
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": "42"
+      },
+      {
+       "name": "ts",
+       "type": "str",
+       "value": "2026-12-23T12:00:00-07:00"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "flag",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "note",
+       "type": "null",
+       "value": null
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "blob",
+       "type": "bytes",
+       "value": "00ff10"
+      }
+     ]
+    }
+   ],
+   "root": "c73c24e0a44e592ff2be95a77740232dfcbbdfc06e8d3e1925883a567f1974c0",
+   "root_differs_from_base": true
+  },
+  {
+   "base": "V3_three_mixed",
+   "commitment": "6e4d662f0a38ef55271e1cf1ca80373a9f25ad6154e80fb0f513e9aab1e614bd",
+   "commitment_differs_from_base": true,
+   "id": "rename_field",
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "qa2",
+       "type": "str",
+       "value": "ok"
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": "42"
+      },
+      {
+       "name": "ts",
+       "type": "str",
+       "value": "2026-12-23T12:00:00-07:00"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "flag",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "note",
+       "type": "null",
+       "value": null
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "blob",
+       "type": "bytes",
+       "value": "00ff10"
+      }
+     ]
+    }
+   ],
+   "root": "61fcf3b7da7856c4965d1edcfd77f9ba28da144bbe7111fe22a81d8cef2e93e9",
+   "root_differs_from_base": true
+  },
+  {
+   "base": "V3_three_mixed",
+   "commitment": "45ec265ddc7d4877587ca97319e6fca4f45e314523ad7d46b27a05a7d5c0775e",
+   "commitment_differs_from_base": true,
+   "id": "change_bundle_id_only",
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "qa",
+       "type": "str",
+       "value": "ok"
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": "42"
+      },
+      {
+       "name": "ts",
+       "type": "str",
+       "value": "2026-12-23T12:00:00-07:00"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "flag",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "note",
+       "type": "null",
+       "value": null
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "blob",
+       "type": "bytes",
+       "value": "00ff10"
+      }
+     ]
+    }
+   ],
+   "root": "490e1961cefd67d0191a9c7b9f2b0382f6eaf434c0200acc2899853e56495fee",
+   "root_differs_from_base": false
+  }
+ ],
+ "vectors": [
+  {
+   "bundle_id": "bundle-V0_empty",
+   "commitment": "343e769126c2b24a7428c9cd1743e643c5eeeaa8d80f855a54d8b6cc63dc26e1",
+   "encodings": [],
+   "id": "V0_empty",
+   "leaves": [],
+   "records": [],
+   "root": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "bundle_id": "bundle-V1_single",
+   "commitment": "f765736756c180cc48948242f8a1f1f082147f825e6067fb5b5d1cd40bc1fb96",
+   "encodings": [
+    "0000000100000000000000016100000000000000020378"
+   ],
+   "id": "V1_single",
+   "leaves": [
+    "55adeb7b7a2e15dc286a92e4fa18c4f70d83857e778ce47763fc59b1ff71c644"
+   ],
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "a",
+       "type": "str",
+       "value": "x"
+      }
+     ]
+    }
+   ],
+   "root": "55adeb7b7a2e15dc286a92e4fa18c4f70d83857e778ce47763fc59b1ff71c644"
+  },
+  {
+   "bundle_id": "bundle-V2_two",
+   "commitment": "cbfab146373914fe2a75ae1e1abf514bb6e4908d70196cdae8c2e3725a98c4fd",
+   "encodings": [
+    "0000000100000000000000016100000000000000020378",
+    "000000010000000000000001620000000000000009020000000000000007"
+   ],
+   "id": "V2_two",
+   "leaves": [
+    "55adeb7b7a2e15dc286a92e4fa18c4f70d83857e778ce47763fc59b1ff71c644",
+    "c144256973cd3a285128c91e0e743e23b5852f65bb7bcf4b906d1452f3699d24"
+   ],
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "a",
+       "type": "str",
+       "value": "x"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "b",
+       "type": "int",
+       "value": "7"
+      }
+     ]
+    }
+   ],
+   "root": "d5ecd4aa2502baa4622d147f99a18d11f20d54076647fbd4f659bb474a393440"
+  },
+  {
+   "bundle_id": "bundle-V3_three_mixed",
+   "commitment": "848157b514d2f0141040a8f7919695dd0e0a0346d454e7cf5b2bd30782879430",
+   "encodings": [
+    "00000003000000000000000271610000000000000003036f6b00000000000000027473000000000000001a03323032362d31322d32335431323a30303a30302d30373a3030000000000000000576616c7565000000000000000902000000000000002a",
+    "000000020000000000000004666c61670000000000000002010100000000000000046e6f7465000000000000000100",
+    "000000010000000000000004626c6f6200000000000000040400ff10"
+   ],
+   "id": "V3_three_mixed",
+   "leaves": [
+    "7a7d77c0578f01f3db6d1af66bb4521178d7f55b041a8c4b5f10e35cedc6a066",
+    "3c2fed4247e6e3fdc26ef091b87d7ca430229e2c68bdc9f64de464b150f07257",
+    "16e007a8ee3fbe1706ebd42321b5511634d5a4f0486e684a10436628929577ef"
+   ],
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "qa",
+       "type": "str",
+       "value": "ok"
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": "42"
+      },
+      {
+       "name": "ts",
+       "type": "str",
+       "value": "2026-12-23T12:00:00-07:00"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "flag",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "note",
+       "type": "null",
+       "value": null
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "blob",
+       "type": "bytes",
+       "value": "00ff10"
+      }
+     ]
+    }
+   ],
+   "root": "490e1961cefd67d0191a9c7b9f2b0382f6eaf434c0200acc2899853e56495fee"
+  },
+  {
+   "bundle_id": "bundle-V4_five_unicode",
+   "commitment": "8790e461b903de5cdfcc5862ef36cf8600e3617d7c402a91af20c908d2f010af",
+   "encodings": [
+    "00000001000000000000000c74656d70c3a9726174757265000000000000000403c2b043",
+    "000000010000000000000004756e6974000000000000000603cebc672f4c",
+    "000000010000000000000006636163747573000000000000000503f09f8cb5",
+    "0000000100000000000000016b000000000000000103",
+    "000000010000000000000005656d707479000000000000000104"
+   ],
+   "id": "V4_five_unicode",
+   "leaves": [
+    "54b7b3ed6bde249f6cfa47927d7f0285ddc84dfcfe8dc99bfc621c2adf172b8b",
+    "26755596f2513f537f1a131c122d160769db6160040b6062eeefb801160b75fc",
+    "7e5335276f3c415827d8cb1f59c7d511a7027d711507b313d8ff5435f6369aae",
+    "eb3a418c67ff382a3aca116c3059752034b4c4bbbe5b62e8d2eec6ef6e93e3ad",
+    "73cb6821307b049ccdf150ab65b694e0789d4e5dc05b1e2e4914976c4f24a68f"
+   ],
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "temp\u00e9rature",
+       "type": "str",
+       "value": "\u00b0C"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "unit",
+       "type": "str",
+       "value": "\u03bcg/L"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "cactus",
+       "type": "str",
+       "value": "\ud83c\udf35"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "k",
+       "type": "str",
+       "value": ""
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "empty",
+       "type": "bytes",
+       "value": ""
+      }
+     ]
+    }
+   ],
+   "root": "06a738777961b021207af14cb8828da92cb9f249305970ed68d0520a103e0a5a"
+  },
+  {
+   "bundle_id": "bundle-V5_int_extremes",
+   "commitment": "a889fd2e9fe1f375fa0cb6ec4af38443fe4b70a254260f8d39db5f9140f19e43",
+   "encodings": [
+    "0000000100000000000000036d696e0000000000000009028000000000000000",
+    "0000000100000000000000036d61780000000000000009027fffffffffffffff",
+    "0000000100000000000000047a65726f0000000000000009020000000000000000",
+    "0000000100000000000000036e6567000000000000000902ffffffffffffffff"
+   ],
+   "id": "V5_int_extremes",
+   "leaves": [
+    "f32d783814a6e9aaf87a2506d1cb0450ee797c0e1a77500b9c1b9bf50b969aa5",
+    "ab23a1e1a89a7d03324dac0151ad6dd90099f42e0686a9131da2533990ca369b",
+    "e1d56c9a6d18b05f862a80751bdf1423da469bb2201b46f387d941b5093ee1d8",
+    "ed37c3e04d2f8f6165abc5f9ea76e5b785e04e131732dbf6a9074e5a0917e9e5"
+   ],
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "min",
+       "type": "int",
+       "value": "-9223372036854775808"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "max",
+       "type": "int",
+       "value": "9223372036854775807"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "zero",
+       "type": "int",
+       "value": "0"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "neg",
+       "type": "int",
+       "value": "-1"
+      }
+     ]
+    }
+   ],
+   "root": "47f59801e066f78abce25d38c3abdcfa16044fd4545faca917713c560dfa3d4e"
+  },
+  {
+   "bundle_id": "bundle-V6_seven",
+   "commitment": "6fad2e9513006a9861ca79eca8c397fc42ede4737f1e93c07c890eb9d887f402",
+   "encodings": [
+    "000000010000000000000001690000000000000009020000000000000000",
+    "000000010000000000000001690000000000000009020000000000000001",
+    "000000010000000000000001690000000000000009020000000000000002",
+    "000000010000000000000001690000000000000009020000000000000003",
+    "000000010000000000000001690000000000000009020000000000000004",
+    "000000010000000000000001690000000000000009020000000000000005",
+    "000000010000000000000001690000000000000009020000000000000006"
+   ],
+   "id": "V6_seven",
+   "leaves": [
+    "0dda9052e654341840dc7d29757a73651f8eff0143bf3a5248730100cb541721",
+    "1a1b6d06a0b96128a47db5af615885655f99d447c1d33cd3a09c74611fdc0368",
+    "084ad538d3acb70467452b74fb35d08a386addf8781cff28447907efd5eb3b0a",
+    "a04169d854d64707758dbf79f541376421891fcfb301c5f94e182bd6774b5735",
+    "28409178443a680f849593df8f7e8092b415179fb0c882cf58a7b5a7c9e94119",
+    "4d87acb88c27834a891fc4b4ecfc7dfbe82c308def1e8b70f3f4108020009a6d",
+    "db93f3e22addb21314b915675828af3094a7eeee9250be3149479a7a2993b0e9"
+   ],
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "0"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "1"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "2"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "3"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "4"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "5"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "6"
+      }
+     ]
+    }
+   ],
+   "root": "7b42837c59d5d2b8909508fca57b7e7192d521b688551a0c146164c875ef7e24"
+  },
+  {
+   "bundle_id": "bundle-V7_eight",
+   "commitment": "ac5cb5d4545fec1afbff938c4fa78008c051ee79a957f24743d53756d273f469",
+   "encodings": [
+    "000000010000000000000001690000000000000009020000000000000000",
+    "000000010000000000000001690000000000000009020000000000000001",
+    "000000010000000000000001690000000000000009020000000000000002",
+    "000000010000000000000001690000000000000009020000000000000003",
+    "000000010000000000000001690000000000000009020000000000000004",
+    "000000010000000000000001690000000000000009020000000000000005",
+    "000000010000000000000001690000000000000009020000000000000006",
+    "000000010000000000000001690000000000000009020000000000000007"
+   ],
+   "id": "V7_eight",
+   "leaves": [
+    "0dda9052e654341840dc7d29757a73651f8eff0143bf3a5248730100cb541721",
+    "1a1b6d06a0b96128a47db5af615885655f99d447c1d33cd3a09c74611fdc0368",
+    "084ad538d3acb70467452b74fb35d08a386addf8781cff28447907efd5eb3b0a",
+    "a04169d854d64707758dbf79f541376421891fcfb301c5f94e182bd6774b5735",
+    "28409178443a680f849593df8f7e8092b415179fb0c882cf58a7b5a7c9e94119",
+    "4d87acb88c27834a891fc4b4ecfc7dfbe82c308def1e8b70f3f4108020009a6d",
+    "db93f3e22addb21314b915675828af3094a7eeee9250be3149479a7a2993b0e9",
+    "564dec5c8146782f7b2f528e9bf2e87ae710b32b1354ecb84f2aae91e536ca82"
+   ],
+   "records": [
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "0"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "1"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "2"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "3"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "4"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "5"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "6"
+      }
+     ]
+    },
+    {
+     "fields": [
+      {
+       "name": "i",
+       "type": "int",
+       "value": "7"
+      }
+     ]
+    }
+   ],
+   "root": "4dee02069922e56a0825b665de5369cde1945f6ed4330dd1d3f82c86c751f89f"
+  }
+ ],
+ "version": 2
+}

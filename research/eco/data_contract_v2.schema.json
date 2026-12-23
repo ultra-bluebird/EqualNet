@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:equalnet:cyboquatics:data-contract:2.0.0",
+  "title": "Cyboquatics observation record, data contract v2",
+  "description": "One observation record. Structural rules only; cross-field rules are in data_contract_v2_validator.py. Tier A (assumed): claim_tier is fixed at A until a separately reviewed calibration record exists.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "record_id",
+    "feed_id",
+    "fleet_unit_id",
+    "observed_at",
+    "timezone_source",
+    "measurements",
+    "evidence_state",
+    "claim_tier",
+    "qa_method_version"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "2.0.0"
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{8,64}$"
+    },
+    "feed_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{2,64}$"
+    },
+    "fleet_unit_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{3,64}$",
+      "description": "Opaque pseudonymous unit identifier; never a person, address or coordinate."
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "timezone_source": {
+      "enum": [
+        "device_offset",
+        "declared_by_operator",
+        "assumed"
+      ]
+    },
+    "timezone_note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_state": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One of the project's declared evidence states; the validator receives the list."
+    },
+    "claim_tier": {
+      "const": "A"
+    },
+    "qa_method_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commitment_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "measurements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/measurement"
+      }
+    },
+    "twin_disagreement": {
+      "$ref": "#/$defs/twin_disagreement"
+    },
+    "ai_forcing": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ai_forcing"
+      }
+    },
+    "biological_endpoints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/biological_endpoint"
+      }
+    }
+  },
+  "$defs": {
+    "qa_flag": {
+      "enum": [
+        "ok",
+        "missing",
+        "frozen",
+        "out_of_range",
+        "spike_suspect",
+        "unit_unverified",
+        "uncalibrated",
+        "calibration_expired",
+        "timing_suspect",
+        "sensor_fault"
+      ]
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variable",
+        "value",
+        "unit",
+        "qa_flags"
+      ],
+      "properties": {
+        "variable": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "qa_flags": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/qa_flag"
+          }
+        },
+        "method_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "twin_disagreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "twin_model_id",
+        "twin_model_version",
+        "statistic",
+        "window_samples",
+        "value",
+        "hold_state",
+        "sigma_basis"
+      ],
+      "properties": {
+        "twin_model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "twin_model_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statistic": {
+          "enum": [
+            "window_mean_z",
+            "ewma",
+            "cusum",
+            "normalised_innovation_squared"
+          ]
+        },
+        "window_samples": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "value": {
+          "type": "number"
+        },
+        "threshold_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hold_state": {
+          "enum": [
+            "allow",
+            "hold",
+            "unresolved"
+          ]
+        },
+        "sigma_basis": {
+          "enum": [
+            "declared",
+            "estimated"
+          ]
+        }
+      }
+    },
+    "ai_forcing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "forcing_id",
+        "model_name",
+        "model_version",
+        "run_id",
+        "initialised_at",
+        "lead_time_hours",
+        "is_ai_generated",
+        "evidence_state",
+        "commitment_sha256"
+      ],
+      "properties": {
+        "forcing_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "initialised_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "lead_time_hours": {
+          "type": "number",
+          "minimum": 0
+        },
+        "is_ai_generated": {
+          "type": "boolean"
+        },
+        "evidence_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_record_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "licence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commitment_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "biological_endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "endpoint_type",
+        "analyte_or_taxon",
+        "matrix",
+        "value",
+        "unit",
+        "censored",
+        "method_id",
+        "sample_id",
+        "replicate"
+      ],
+      "properties": {
+        "endpoint_type": {
+          "enum": [
+            "edna",
+            "chlorophyll_a",
+            "biomass",
+            "eps",
+            "taxon_count",
+            "geosmin",
+            "mib",
+            "other"
+          ]
+        },
+        "analyte_or_taxon": {
+          "type": "string",
+          "minLength": 1
+        },
+        "matrix": {
+          "enum": [
+            "water",
+            "biofilm",
+            "sediment",
+            "tissue",
+            "air",
+            "other"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "censored": {
+          "type": "boolean"
+        },
+        "detection_limit": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "method_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{3,64}$"
+        },
+        "replicate": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
