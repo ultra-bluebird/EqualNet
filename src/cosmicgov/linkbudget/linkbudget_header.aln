@@ -1,0 +1,44 @@
+shard LinkBudgetHeader.v1
+authority Cybercore
+migration ALN.MIGRATION.CYBERCORE_AUTHORITY.v1
+monotone true
+
+enum Channel { RADIO, OPTICAL }
+enum NetworkClass { BEACON, TIMING, STORE_FORWARD, ARCHIVE, LISTENING, REALTIME_CONTROL, POWER_GRID }
+enum Verdict { FEASIBLE, MARGINAL, INFEASIBLE, NOT_APPLICABLE }
+
+record LinkSpec {
+  name: string
+  channel: Channel
+  distance_m: f64
+  wavelength_m: f64
+  tx_power_w: f64
+  tx_gain: f64          // radio only; optical derives from tx_aperture_m
+  tx_aperture_m: f64    // optical only
+  tx_efficiency: f64    // aperture efficiency, 0..1
+  rx_area_m2: f64
+  noise_temp_k: f64     // radio only
+  bandwidth_hz: f64     // radio only
+  bits_per_photon: f64  // optical only (PIE)
+  background_w: f64     // optical background in detection band
+  integration_s: f64
+  class: NetworkClass
+}
+
+record LinkResult {
+  eirp_w: f64
+  flux_w_m2: f64
+  rx_power_w: f64
+  noise_w: f64
+  snr: f64
+  photons_per_s: f64
+  bits_per_s: f64
+  energy_per_bit_j: f64
+  verdict: Verdict
+  notes: string
+}
+
+invariant no_realtime_interstellar: class == REALTIME_CONTROL => verdict == INFEASIBLE
+invariant no_power_grid_claim: class == POWER_GRID => verdict == NOT_APPLICABLE
+invariant host_data_excluded: calculator touches no neural or host-identity data
+invariant append_only_reports: reports are new entries; prior reports are never overwritten
